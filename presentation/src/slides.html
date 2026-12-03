@@ -88,6 +88,39 @@ Achievements form chains. Wood lets you build a table, the table lets you make a
 
 To grade an agent, the Crafter score looks at how often it unlocks each of the 22 achievements, and averages them in a way that rewards doing many different things over doing one thing well.
 
+<!-- SLIDE chain | Achievement chain |  | main -->
+<p class="kicker" data-at="0.3">The environment</p>
+<h2 data-at="0.5">Achievements form a chain: miss one step and everything after it stays locked</h2>
+<div class="fig" data-at="0.9">
+<svg viewBox="0 0 1680 560" class="dia">
+    <g class="node1">
+    <rect x="0" y="40" width="320" height="120" rx="16"/><text x="160" y="114" text-anchor="middle">collect wood</text>
+    <rect x="450" y="40" width="320" height="120" rx="16"/><text x="610" y="114" text-anchor="middle">place table</text>
+    <rect x="900" y="40" width="320" height="120" rx="16" class="key"/><text x="1060" y="114" text-anchor="middle">wood pickaxe</text>
+    <rect x="1350" y="40" width="320" height="120" rx="16"/><text x="1510" y="114" text-anchor="middle">collect stone</text>
+  </g>
+  <g class="node2">
+    <rect x="1350" y="320" width="320" height="120" rx="16"/><text x="1510" y="394" text-anchor="middle">stone pickaxe</text>
+    <rect x="900" y="320" width="320" height="120" rx="16"/><text x="1060" y="394" text-anchor="middle">collect iron</text>
+    <rect x="450" y="320" width="320" height="120" rx="16"/><text x="610" y="394" text-anchor="middle">iron pickaxe</text>
+    <rect x="0" y="320" width="320" height="120" rx="16"/><text x="160" y="394" text-anchor="middle">collect diamond</text>
+  </g>
+  <g class="ar" >
+    <line x1="320" y1="100" x2="446" y2="100"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(450,100) rotate(0)"/><line x1="770" y1="100" x2="896" y2="100"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(900,100) rotate(0)"/><line x1="1220" y1="100" x2="1346" y2="100"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(1350,100) rotate(0)"/>
+    <line x1="1510" y1="160" x2="1510" y2="316"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(1514,316) rotate(90)"/>
+    <line x1="1350" y1="380" x2="1224" y2="380"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(1228,380) rotate(180)"/><line x1="900" y1="380" x2="774" y2="380"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(778,380) rotate(180)"/><line x1="450" y1="380" x2="324" y2="380"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(328,380) rotate(180)"/>
+  </g>
+  <text x="1500" y="250" class="s" text-anchor="end">also from stone: furnace</text>
+  <text x="0" y="520" class="s">Each first unlock in a game gives +1. The iron pickaxe also needs coal and a furnace.</text>
+</svg>
+</div>
+<!-- NOTES -->
+This is the backbone of Crafter: a chain of achievements, like a tech tree.
+
+You collect wood, which lets you place a table. At the table you make a wood pickaxe. Only with the pickaxe can you mine stone, and so on down to iron and diamonds.
+
+The wood pickaxe, in the middle, is a bottleneck. At 495 thousand steps one of our seeds was stuck at 5.6 percent because it almost never made one, so everything after it stayed at zero. Keep this chain in mind for the results.
+
 <!-- SLIDE idea | World model idea |  | main -->
 <p class="kicker" data-at="0.3">The idea</p>
 <h2 data-at="0.5">DreamerV3 learns a simulator of the game, then trains its policy inside it</h2>
@@ -111,15 +144,36 @@ Remember that split: real play trains the world model, dreams train the actor an
 <!-- SLIDE terms | Six terms |  | main -->
 <p class="kicker" data-at="0.3">Vocabulary</p>
 <h2 data-at="0.5">Six things to keep apart</h2>
-<div data-at="0.9"><tmd class="t-terms">
-| Term | In our run |
-| Observation | one 64×64 RGB frame, real game only |
-| Latent state | <code>deter</code> 8192 + <code>stoch</code> 32×64 = feature of 10240 numbers |
-| Predicted next state | the prior at t+1, from state and action, without the frame |
-| Reward prediction | the reward head's number for one latent state |
-| Imagined rollout | 15 predicted states, chained with the actor's actions |
-| Action | one of 17 discrete actions |
-</tmd></div>
+<div class="fig" data-at="0.9">
+<svg viewBox="0 0 1680 640" class="dia">
+  <rect x="0" y="20" width="340" height="140" rx="16" fill="#2a6fc4"/>
+  <text x="170" y="80" class="b" fill="#fff" text-anchor="middle">Observation</text>
+  <text x="170" y="122" class="xs" fill="#fff" text-anchor="middle">the real 64×64 picture</text>
+  <line x1="340" y1="90" x2="408" y2="90" class="arl"/><path d="M420,90 l-18,-11 v22z" class="ah"/>
+  <rect x="420" y="20" width="520" height="140" rx="16" class="box" stroke="#2a6fc4"/>
+  <text x="680" y="80" class="b" fill="#2a6fc4" text-anchor="middle">Latent state (posterior)</text>
+  <text x="680" y="122" class="s" text-anchor="middle">summary made WITH the picture</text>
+  <text x="980" y="70" class="s">~10,000 numbers instead of a picture:</text>
+  <text x="980" y="110" class="s">part memory, part what is uncertain</text>
+  <line x1="680" y1="160" x2="680" y2="328" class="arl"/><path d="M680,340 l-11,-18 h22z" class="ah"/>
+  <text x="696" y="262" class="xs">action</text>
+  <rect x="550" y="340" width="260" height="120" rx="16" class="box" stroke="#c9532a"/><text x="680" y="390" class="b" fill="#c9532a" text-anchor="middle">prior</text><text x="680" y="432" class="xs" text-anchor="middle">guessed next state</text>
+  <line x1="810" y1="400" x2="928" y2="400" class="arl"/><path d="M940,400 l-18,-11 v22z" class="ah"/><text x="870" y="384" class="xs" text-anchor="middle">action</text>
+  <rect x="940" y="340" width="260" height="120" rx="16" class="box" stroke="#c9532a"/><text x="1070" y="390" class="b" fill="#c9532a" text-anchor="middle">prior</text><text x="1070" y="432" class="xs" text-anchor="middle">guessed next state</text>
+  <line x1="1200" y1="400" x2="1318" y2="400" class="arl"/><path d="M1330,400 l-18,-11 v22z" class="ah"/><text x="1260" y="384" class="xs" text-anchor="middle">action</text>
+  <rect x="1330" y="340" width="260" height="120" rx="16" class="box" stroke="#c9532a"/><text x="1460" y="390" class="b" fill="#c9532a" text-anchor="middle">prior</text><text x="1460" y="432" class="xs" text-anchor="middle">guessed next state</text>
+  <text x="1610" y="410" class="b" fill="#c9532a">…</text>
+  <text x="680" y="510" class="xs" text-anchor="middle" fill="#a87800">★ reward prediction</text>
+  <text x="1070" y="510" class="xs" text-anchor="middle" fill="#a87800">★ reward prediction</text>
+  <text x="1460" y="510" class="xs" text-anchor="middle" fill="#a87800">★ reward prediction</text>
+  <text x="0" y="380" class="b" fill="#c9532a">Imagined</text>
+  <text x="0" y="424" class="b" fill="#c9532a">rollout</text>
+  <text x="0" y="468" class="s">15 guessed states,</text>
+  <text x="0" y="506" class="s">no picture at all</text>
+  <path d="M550,560 H1640" stroke="#c9532a" stroke-width="4" fill="none"/>
+  <text x="1095" y="610" class="s" text-anchor="middle">the action is one of the 17 buttons, chosen by the actor at each step</text>
+</svg>
+</div>
 <!-- NOTES -->
 Six words that people mix up.
 
@@ -199,6 +253,41 @@ In the dream, the policy loss trains only the actor, and the value loss only the
 
 Over our main run the image loss went from about 90 down to about 3.
 
+<!-- SLIDE dream-score | How a dream teaches |  | main -->
+<p class="kicker" data-at="0.3">Task 5 · imagination</p>
+<h2 data-at="0.5">A dream is scored by its predicted rewards plus the critic's estimate of what comes after</h2>
+<div class="fig" data-at="0.9">
+<svg viewBox="0 0 1680 560" class="dia">
+  <text x="0" y="40" class="b">Score of one dream = ★ rewards seen inside the dream + critic's estimate for the rest</text>
+  <rect x="0" y="130" width="64" height="120" rx="10" fill="#2a6fc4"/>
+  <g fill="#c9532a">
+    <rect x="80" y="130" width="64" height="120" rx="10"/><rect x="160" y="130" width="64" height="120" rx="10"/><rect x="240" y="130" width="64" height="120" rx="10"/><rect x="320" y="130" width="64" height="120" rx="10"/><rect x="400" y="130" width="64" height="120" rx="10"/>
+    <rect x="480" y="130" width="64" height="120" rx="10"/><rect x="560" y="130" width="64" height="120" rx="10"/><rect x="640" y="130" width="64" height="120" rx="10"/><rect x="720" y="130" width="64" height="120" rx="10"/><rect x="800" y="130" width="64" height="120" rx="10"/>
+    <rect x="880" y="130" width="64" height="120" rx="10"/><rect x="960" y="130" width="64" height="120" rx="10"/><rect x="1040" y="130" width="64" height="120" rx="10"/><rect x="1120" y="130" width="64" height="120" rx="10"/><rect x="1200" y="130" width="64" height="120" rx="10"/>
+  </g>
+  <text x="672" y="115" font-size="56" fill="#d39b00" text-anchor="middle">★</text>
+  <text x="32" y="300" class="xs" text-anchor="middle">real</text>
+  <text x="640" y="300" class="xs" text-anchor="middle">15 dreamed steps, the actor picks each button</text>
+  <rect x="1290" y="110" width="390" height="160" rx="16" class="box" stroke="#2f6b35" stroke-dasharray="14 10"/>
+  <text x="1485" y="172" class="b" fill="#2f6b35" text-anchor="middle">critic</text>
+  <text x="1485" y="220" class="xs" text-anchor="middle">"about this many points</text>
+  <text x="1485" y="256" class="xs" text-anchor="middle">still to come"</text>
+  <text x="0" y="400" class="s"><tspan class="bb">Actor:</tspan> button choices that scored better than the critic expected become more likely.</text>
+  <text x="0" y="450" class="s"><tspan class="bb">Critic:</tspan> learns to predict these scores better.</text>
+  <text x="0" y="520" class="s" fill="#a8231b">A wrong reward guess, or a wrong critic, teaches the actor the wrong thing.</text>
+</svg>
+</div>
+<!-- NOTES -->
+So how does a dream actually teach the actor?
+
+The dream starts from a real moment, in blue, and runs 15 steps, with the actor choosing the buttons. Along the way the world model predicts rewards, like this star.
+
+But the game doesn't stop after 15 steps. So at the end, the critic gives its estimate of how many points are still to come. The dream's score is the predicted rewards plus that estimate.
+
+If the actor's choices led to a better score than the critic expected, those choices become more likely. The critic, in turn, learns to estimate better.
+
+Notice that nothing here is real. If the reward guess or the critic is wrong, the actor learns the wrong lesson. That's why we checked the imagined rewards against the real ones on the next slide.
+
 <!-- SLIDE real-vs-imag | Real vs imagined |  | main -->
 <p class="kicker" data-at="0.3">Task 5 · imagination</p>
 <h2 data-at="0.5">The actor never sees a real reward; it learns only from imagined ones</h2>
@@ -241,6 +330,62 @@ We never changed the official DreamerV3 code. Everything we changed is an option
 One number to remember: the train ratio is 512. Each real step gets reused about 512 times during training. That's why it learns from so little real play, and why the graphics card is always busy.
 
 Everything is packaged in one Docker image, a ready-made software box, so it runs the same on a laptop and on the cluster.
+
+<!-- SLIDE update | One update | 1.5,3.0,4.0 | main -->
+<p class="kicker" data-at="0.3">Train ratio 512</p>
+<h2 data-at="0.5">Every 2 real steps, one update rereads 1024 old steps from anywhere in memory</h2>
+<div data-at="0.9"><div class="buf"><i style="left:0%;width:6%"></i><i style="left:6%;width:9%"></i><i style="left:15%;width:5%"></i><i style="left:20%;width:8%"></i><i style="left:28%;width:7%"></i><i style="left:35%;width:4%"></i><i style="left:39%;width:9%"></i><i style="left:48%;width:6%"></i><i style="left:54%;width:8%"></i><i style="left:62%;width:5%"></i><i style="left:67%;width:7%"></i><i style="left:74%;width:9%"></i><i style="left:83%;width:6%"></i><i style="left:89%;width:11%"></i><u style="left:3%"></u><u style="left:9%"></u><u style="left:14%"></u><u style="left:22%"></u><u style="left:27%"></u><u style="left:31%"></u><u style="left:38%"></u><u style="left:44%"></u><u style="left:50%"></u><u style="left:57%"></u><u style="left:61%"></u><u style="left:68%"></u><u style="left:73%"></u><u style="left:80%"></u><u style="left:86%"></u><u style="left:93%"></u><span class="now"></span></div>
+<div class="buf-cap"><span>replay buffer: every real step played, game after game (green)</span><span>now →</span></div>
+<div class="buf-cap"><span><b class="c-imag">orange</b>: 16 random clips × 64 steps = 1024 steps for one update</span></div></div>
+<div class="upd" data-at="2.5">
+  <div class="r"><b>1. Reread</b><span>the world model replays the 1024 real steps and measures its mistakes</span></div>
+  <div class="m"><b>2. Dream</b><span>from each of them, it imagines 15 steps; the actor picks the buttons</span></div>
+  <div><b>3. Adjust</b><span>every network shifts slightly to make its losses smaller</span></div>
+</div>
+<p class="math" data-at="3.5">1024 per update ÷ 2 real steps = <em>512 per real step</em></p>
+<!-- NOTES -->
+This picture shows what the train ratio of 512 really means.
+
+The grey bar is the replay buffer: every step the agent has ever played, game after game. Each green block is one game. Every two steps the agent plays, it stops and studies. It picks 16 random clips of 64 steps from anywhere in that memory, old games and new ones. That's the orange: 1024 steps.
+
+It's like rereading your notes. For every new line you write, you reread 512 old lines picked at random from the whole notebook.
+
+[Next] One study session is called an update, and it does three things. First, the world model rereads those 1024 real steps and checks how well it predicts them. Second, from each of them it dreams 15 steps ahead, with the actor choosing the buttons. Third, every network adjusts itself a tiny bit to make fewer mistakes.
+
+[Next] 1024 steps every 2 steps played is 512 per step. Over a run that's about 480 thousand updates. One update barely changes anything. Learning comes from repeating it.
+
+<!-- SLIDE run-life | Life of a run |  | main -->
+<p class="kicker" data-at="0.3">HPC · overview</p>
+<h2 data-at="0.5">The life of one training run on PERUN</h2>
+<div class="fig" data-at="0.9">
+<svg viewBox="0 0 1680 600" class="dia">
+    <g class="step">
+    <rect x="0" y="20" width="360" height="150" rx="16"/><text x="180" y="80" class="b" text-anchor="middle">1. Laptop</text><text x="180" y="126" class="s" text-anchor="middle">register run, git push</text>
+    <rect x="440" y="20" width="360" height="150" rx="16" class="warnbox"/><text x="620" y="80" class="b" text-anchor="middle">2. Login node</text><text x="620" y="126" class="s" text-anchor="middle">git pull, sbatch</text>
+    <rect x="880" y="20" width="360" height="150" rx="16"/><text x="1060" y="80" class="b" text-anchor="middle">3. Queue · PD</text><text x="1060" y="126" class="s" text-anchor="middle">waits for a free GPU</text>
+    <rect x="1320" y="20" width="360" height="150" rx="16" class="gpu"/><text x="1500" y="80" class="b" text-anchor="middle">4. GPU job · R</text><text x="1500" y="126" class="s" text-anchor="middle">trains, up to 4 days</text>
+    <rect x="1320" y="260" width="360" height="150" rx="16"/><text x="1500" y="320" class="b" text-anchor="middle">5. Checkpoint</text><text x="1500" y="366" class="s" text-anchor="middle">saved every 15 min</text>
+    <rect x="760" y="260" width="480" height="150" rx="16"/><text x="1000" y="320" class="b" text-anchor="middle">6. Time limit? Resume</text><text x="1000" y="366" class="s" text-anchor="middle">same command, same run ID</text>
+    <rect x="0" y="440" width="560" height="150" rx="16"/><text x="280" y="500" class="b" text-anchor="middle">7. Copy small logs back</text><text x="280" y="546" class="s" text-anchor="middle">rsync to runs/&lt;id&gt;/ on the laptop</text>
+  </g>
+  <g class="ar" >
+    <line x1="360" y1="95" x2="436" y2="95"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(440,95) rotate(0)"/><line x1="800" y1="95" x2="876" y2="95"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(880,95) rotate(0)"/><line x1="1240" y1="95" x2="1316" y2="95"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(1320,95) rotate(0)"/>
+    <line x1="1500" y1="170" x2="1500" y2="256"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(1504,256) rotate(90)"/>
+    <line x1="1320" y1="335" x2="1244" y2="335"/><path d="M0,0 l-18,-11 v22z" class="ah" transform="translate(1248,335) rotate(180)"/>
+    <path d="M1000,260 C1000,215 1060,215 1060,186" fill="none"/><path d="M1060,174 l-11,18 h22z" class="ah"/>
+    <path d="M1500,410 C1500,515 900,515 580,515" fill="none"/><path d="M564,515 l18,-11 v22z" class="ah"/>
+  </g>
+  <text x="1240" y="470" class="xs" text-anchor="end">when the run is done</text>
+</svg>
+</div>
+<!-- NOTES -->
+Before the commands, here's the whole journey of one run on a single picture.
+
+One: on the laptop we register the run and push the code. Two: on the login node we pull the code and submit the job with sbatch. Three: the job waits in the queue, marked PD, until a graphics card is free. Four: it runs, marked R, for up to four days.
+
+Five: while it trains, it saves a checkpoint every 15 minutes. Six: if it hits the time limit, we just submit the same command again with the same run ID, and it carries on from the last checkpoint.
+
+Seven: when it's done, we copy the small log files back to the laptop. The next slides show the exact commands for each of these steps.
 
 <!-- SLIDE perun-access | Reaching PERUN |  | main -->
 <p class="kicker" data-at="0.3">HPC · access</p>
@@ -499,6 +644,34 @@ The random one wanders around. At 213 thousand it collects wood. At 495 thousand
 
 Let it run for half a minute, then move on.
 
+<!-- SLIDE openloop-how | Open-loop test |  | main -->
+<p class="kicker" data-at="0.3">Task 4 · prediction</p>
+<h2 data-at="0.5">The open-loop test: watch 32 real frames, then predict 32 from the buttons alone</h2>
+<div class="fig" data-at="0.9">
+<svg viewBox="0 0 1680 580" class="dia">
+  <text x="0" y="40" class="b">Reality</text>
+  <g fill="#2f6b35"><rect x="300" y="0" width="70" height="70" rx="8"/><rect x="380" y="0" width="70" height="70" rx="8"/><rect x="460" y="0" width="70" height="70" rx="8"/><rect x="540" y="0" width="70" height="70" rx="8"/><rect x="620" y="0" width="70" height="70" rx="8"/><rect x="700" y="0" width="70" height="70" rx="8"/><rect x="780" y="0" width="70" height="70" rx="8"/><rect x="860" y="0" width="70" height="70" rx="8"/></g>
+  <g fill="#8fb98a"><rect x="960" y="0" width="70" height="70" rx="8"/><rect x="1040" y="0" width="70" height="70" rx="8"/><rect x="1120" y="0" width="70" height="70" rx="8"/><rect x="1200" y="0" width="70" height="70" rx="8"/><rect x="1280" y="0" width="70" height="70" rx="8"/><rect x="1360" y="0" width="70" height="70" rx="8"/><rect x="1440" y="0" width="70" height="70" rx="8"/><rect x="1520" y="0" width="70" height="70" rx="8"/></g>
+  <text x="615" y="112" class="xs" text-anchor="middle">32 real frames: the model watches</text>
+  <text x="1275" y="112" class="xs" text-anchor="middle">32 real frames: hidden, kept as the answer</text>
+  <text x="0" y="230" class="b" fill="#c9532a">World model</text>
+  <g fill="#c9532a"><rect x="960" y="190" width="70" height="70" rx="8"/><rect x="1040" y="190" width="70" height="70" rx="8" opacity=".93"/><rect x="1120" y="190" width="70" height="70" rx="8" opacity=".86"/><rect x="1200" y="190" width="70" height="70" rx="8" opacity=".79"/><rect x="1280" y="190" width="70" height="70" rx="8" opacity=".72"/><rect x="1360" y="190" width="70" height="70" rx="8" opacity=".65"/><rect x="1440" y="190" width="70" height="70" rx="8" opacity=".58"/><rect x="1520" y="190" width="70" height="70" rx="8" opacity=".51"/></g>
+  <text x="1275" y="302" class="xs" text-anchor="middle">predicts from the buttons pressed, never sees these frames</text>
+  <text x="0" y="420" class="b" fill="#7a7d74">Lazy baseline</text>
+  <g fill="#7a7d74"><rect x="960" y="380" width="70" height="70" rx="8"/><rect x="1040" y="380" width="70" height="70" rx="8"/><rect x="1120" y="380" width="70" height="70" rx="8"/><rect x="1200" y="380" width="70" height="70" rx="8"/><rect x="1280" y="380" width="70" height="70" rx="8"/><rect x="1360" y="380" width="70" height="70" rx="8"/><rect x="1440" y="380" width="70" height="70" rx="8"/><rect x="1520" y="380" width="70" height="70" rx="8"/></g>
+  <text x="1275" y="492" class="xs" text-anchor="middle">repeats the last real frame</text>
+  <text x="0" y="540" class="s">At each step ahead, both are compared with the hidden real frame (pixel error).</text><text x="0" y="580" class="s">The model is useful where it beats the lazy baseline.</text>
+</svg>
+</div>
+<!-- NOTES -->
+How do you test whether a world model can predict the future? With an open-loop test.
+
+We take a real recording. The model watches the first 32 frames, in dark green. Then we hide the next 32 frames and keep them as the answer.
+
+The world model now has to predict those 32 frames using only the buttons that were pressed. It never sees the real frames again.
+
+To know if its guess is any good, we compare it with the laziest possible guess: just repeat the last real frame. At each step ahead, we measure how far each guess is from the hidden real frame. The model is useful where it beats the lazy guess. Next slide: the result.
+
 <!-- SLIDE openloop | Open loop |  | main -->
 <p class="kicker" data-at="0.3">Task 4 · prediction</p>
 <h2 data-at="0.5">The model beats “copy the last frame” only from step 7 to 12, then drifts</h2>
@@ -543,6 +716,24 @@ At 213 thousand: 6 hits, 9 false alarms. It was seeing rewards that weren't ther
 Over the same period, training return went from 4.33 to 11.45. The actor only learns from predicted rewards, so this lines up.
 
 Two caveats. Damage from zombies or hunger is never predicted. And this is one seed, so it's a correlation, not proof.
+
+<!-- SLIDE dream-length | Dream length |  | main -->
+<p class="kicker" data-at="0.3">Task 7 · what we changed</p>
+<h2 data-at="0.5">The horizon is how many steps each dream lasts</h2>
+<div class="dreams" data-at="0.9">
+<div class="dream"><b>Horizon 5</b><div class="cells"><s class="r0"></s><s class="im" style="opacity:0.98"></s><s class="im" style="opacity:0.96"></s><s class="im" style="opacity:0.93"></s><s class="im" style="opacity:0.91"></s><s class="im" style="opacity:0.89"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh st"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s></div><span>stops before the ★; only the critic's estimate hints at it</span></div>
+<div class="dream"><b>Horizon 15</b><div class="cells"><s class="r0"></s><s class="im" style="opacity:0.98"></s><s class="im" style="opacity:0.96"></s><s class="im" style="opacity:0.93"></s><s class="im" style="opacity:0.91"></s><s class="im" style="opacity:0.89"></s><s class="im" style="opacity:0.87"></s><s class="im" style="opacity:0.85"></s><s class="im" style="opacity:0.82"></s><s class="im" style="opacity:0.80"></s><s class="im" style="opacity:0.78"></s><s class="im" style="opacity:0.76"></s><s class="im st" style="opacity:0.74"></s><s class="im" style="opacity:0.71"></s><s class="im" style="opacity:0.69"></s><s class="im" style="opacity:0.67"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s><s class="gh"></s></div><span>reaches the ★ while the dream is still accurate (default)</span></div>
+<div class="dream"><b>Horizon 30</b><div class="cells"><s class="r0"></s><s class="im" style="opacity:0.98"></s><s class="im" style="opacity:0.96"></s><s class="im" style="opacity:0.93"></s><s class="im" style="opacity:0.91"></s><s class="im" style="opacity:0.89"></s><s class="im" style="opacity:0.87"></s><s class="im" style="opacity:0.85"></s><s class="im" style="opacity:0.82"></s><s class="im" style="opacity:0.80"></s><s class="im" style="opacity:0.78"></s><s class="im" style="opacity:0.76"></s><s class="im st" style="opacity:0.74"></s><s class="im" style="opacity:0.71"></s><s class="im" style="opacity:0.69"></s><s class="im" style="opacity:0.67"></s><s class="im" style="opacity:0.65"></s><s class="im" style="opacity:0.63"></s><s class="im" style="opacity:0.60"></s><s class="im" style="opacity:0.58"></s><s class="im" style="opacity:0.56"></s><s class="im" style="opacity:0.54"></s><s class="im" style="opacity:0.52"></s><s class="im" style="opacity:0.49"></s><s class="im" style="opacity:0.47"></s><s class="im" style="opacity:0.45"></s><s class="im" style="opacity:0.43"></s><s class="im" style="opacity:0.41"></s><s class="im" style="opacity:0.38"></s><s class="im" style="opacity:0.36"></s><s class="im" style="opacity:0.34"></s></div><span>reaches the ★, then keeps going as errors pile up</span></div>
+</div>
+<p class="foot" data-at="1.2"><b class="c-real">Blue</b>: a real remembered step. <b class="c-imag">Orange</b>: imagined steps, fading as prediction errors add up. ★: a reward 12 steps away. The train ratio stays 512 in every run.</p>
+<!-- NOTES -->
+Our one experiment changed the horizon, so here is what it means.
+
+Every dream starts from a real moment taken from memory, the blue square. Then the world model imagines the next steps on its own, in orange. The horizon is how many steps it imagines before stopping.
+
+Say there's a reward 12 steps away, the star. With horizon 5, the dream stops before the star. The actor never sees it in the dream, only through the critic's estimate of points still to come. With 15, the dream reaches it while the predictions are still good. With 30, it reaches it too, but keeps going while small prediction errors pile up, so the end of the dream is less realistic.
+
+The fading is only a picture of that idea, not a measurement. Next slide: what actually happened.
 
 <!-- SLIDE horizon | Horizon sensitivity |  | main -->
 <p class="kicker" data-at="0.3">Task 7 · sensitivity</p>
