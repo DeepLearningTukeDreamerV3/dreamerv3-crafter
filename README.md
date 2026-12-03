@@ -113,6 +113,8 @@ analysis/            plotting scripts and notebooks;
                      gpu_usage.py (GPU use and speed of PERUN runs, deliverable 8),
                      gameplay.py + gameplay_template.html (synced gameplay videos per training stage)
 docs/figures/        figures for the report, named after the run ID
+presentation/        HyperFrames slide deck for the final talk, SCRIPT.md (what to say
+                     per slide), src/ (slide sources and build_deck.py)
 runs/                small logs of finished runs (metrics, scores, config)
 slurm/               SLURM job scripts for the PERUN cluster
 Dockerfile, compose.yaml, DOCKER.md   Docker setup

@@ -7,6 +7,11 @@ timer; record it if the assessment asks for a video.
 
 Total: about 13 minutes, with 2 minutes of buffer for questions.
 
+For a longer talk with slides (about 26 minutes, including the PERUN
+commands and real-world applications), use the deck in
+[`presentation/`](../../presentation/README.md) and its per-slide script
+`presentation/SCRIPT.md`.
+
 ## Before the demo (laptop)
 
 - Open in browser tabs: `docs/report/report.md` on GitHub (the mermaid
@@ -46,6 +51,6 @@ Prepare one answer each; the report section is in brackets.
 - Why did one seed score 5.6 % at 495k? (7.2: stuck before the wood pickaxe; caught up by 960k)
 - Is horizon 5 or 30 better? (7.5: no; 15 ends best, 30 leads only until ~600k)
 - Why is our score above the paper's when the return is the same? (7.6: protocol, final agent vs all training episodes)
-- Why ~960k and not 1M? (8.4: out-of-memory kill while saving a checkpoint)
+- Why ~960k and not 1M? (8.5: out-of-memory kill while saving a checkpoint)
 - What does `train_ratio 512` mean and why is the GPU the bottleneck? (5.3)
 - What do the surveys say about world models in robotics? (2)

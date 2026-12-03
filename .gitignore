@@ -32,3 +32,7 @@ _site/
 # Local virtualenvs (the project runs in Docker, Python 3.11)
 .venv/
 venv/
+
+# HyperFrames working files (snapshots, check reports, downloads)
+presentation/**/.hyperframes/
+presentation/**/node_modules/

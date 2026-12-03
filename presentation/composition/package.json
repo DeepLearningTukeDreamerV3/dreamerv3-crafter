@@ -1,0 +1,9 @@
+{
+  "name": "dreamerv3-crafter-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "present": "npx --yes hyperframes@0.10.10 present .",
+    "check": "npx --yes hyperframes@0.10.10 check"
+  }
+}
