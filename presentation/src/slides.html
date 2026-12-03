@@ -10,11 +10,13 @@
   </div>
 </div>
 <!-- NOTES -->
-Hi everyone. We trained DreamerV3 on a small game called Crafter, then opened up its world model to see what it actually learned.
+Hi everyone. Our project is about an AI that learns to play a game by trial and error. That's called reinforcement learning.
 
-Nine training runs on the PERUN cluster, one H200 GPU each, about 960 thousand game steps per run.
+The AI we used is DreamerV3. What makes it special is its world model: a network that learns to predict what will happen next in the game, so the AI can practise in its head.
 
-We'll go through how the model works, how we ran it on the cluster, what it learned, and where it breaks.
+We trained it on a small game called Crafter, nine times, on the university's PERUN supercomputer. Each run used one H200 graphics card and played about 960 thousand game steps. A step is one action, one frame.
+
+Then we opened up the world model to see what it actually learned. We'll cover how it works, how we ran it, what it learned, and where it breaks.
 
 <!-- SLIDE goal | Goal |  | main -->
 <p class="kicker" data-at="0.3">Goal</p>
@@ -54,13 +56,13 @@ Getting a good score wasn't really the point. The score only tells us training w
 <!-- NOTES -->
 A quick timeline.
 
-Setup came first: the debug config on a laptop in Docker, then the repo, then access to the cluster.
+Setup came first: we ran a tiny test version on a laptop, set up our code repository, then got access to the cluster. A cluster is many powerful computers shared by many users.
 
-Our first cluster job hit its time limit. It turns out the official code ignores the duration flag.
+Our first test job on the cluster hit its time limit. It turns out the official code ignores the option that should stop it after a set time.
 
-[Next] Once the smoke test passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.
+[Next] Once a short test run, what we call a smoke test, finally passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.
 
-Then all nine runs got killed by a memory limit, just short of one million steps. We evaluated the last checkpoints we had.
+Then all nine runs got killed because they ran out of memory, just short of one million steps. We kept the last saved copies of the models, called checkpoints, and tested those.
 
 <!-- SLIDE crafter | Crafter |  | main -->
 <p class="kicker" data-at="0.3">The environment</p>
@@ -68,23 +70,26 @@ Then all nine runs got killed by a memory limit, just short of one million steps
 <div class="split">
   <figure class="vid" data-at="0.9"><video id="v-crafter" class="clip" data-start="@S" data-duration="6" data-track-index="2" muted controls playsinline preload="auto" src="assets/play-random.mp4"></video><figcaption>Random agent; the 64×64 frames are shown enlarged</figcaption></figure>
   <ul class="bul" data-at="1.1">
-    <li>Observation: one <b>64×64</b> RGB frame</li>
-    <li><b>17</b> discrete actions: move, do, sleep, place, make</li>
-    <li><b>+1</b> the first time each achievement is unlocked, <b>±0.1</b> per health point</li>
-    <li>Long chains: wood → table → pickaxe → stone → furnace</li>
-    <li>Score: geometric mean of the 22 success rates</li>
+    <li>Sees one <b>64×64</b> colour frame per step</li>
+    <li><b>17</b> buttons: move, do, sleep, place, make</li>
+    <li>Episode: one game, until death</li>
+    <li><b>+1</b> per new achievement per episode, <b>±0.1</b> when health rises / falls</li>
+    <li>Chains: wood → table → pickaxe → stone</li>
+    <li>Score: success across all 22 achievements</li>
   </ul>
 </div>
 <!-- NOTES -->
-[Press play.] This is Crafter, played by a random agent.
+[Press play.] This is Crafter, a simple 2D survival game, played here by an agent pressing random buttons.
 
-The agent sees a tiny 64 by 64 image and has 17 buttons: move, interact, sleep, place, craft.
+At each step the agent sees one tiny 64 by 64 picture of the world around it, and presses one of 17 buttons: move, interact, sleep, place something, or craft something.
 
-There are 22 achievements. Each one gives plus one the first time you get it in an episode. Health changes give plus or minus 0.1.
+One game, from the start until the player dies, is called an episode. Episodes can last up to 10 thousand steps, but in practice the player always dies first.
 
-The catch is that achievements form chains. Wood gives you a table, the table a pickaxe, the pickaxe stone. Miss one step and everything after it is locked.
+The game gives points, called rewards, to tell the agent it did well. There are 22 achievements, like collect wood or make a pickaxe. Each one gives plus one point, but only the first time it's done in an episode. The player also has health: it gets plus 0.1 when health goes up and minus 0.1 when it goes down, for example when a zombie hits it.
 
-The Crafter score rewards doing many different things, not doing one thing a lot.
+Achievements form chains. Wood lets you build a table, the table lets you make a pickaxe, the pickaxe lets you mine stone. Miss one step and everything after it is locked.
+
+To grade an agent, the Crafter score looks at how often it unlocks each of the 22 achievements, and averages them in a way that rewards doing many different things over doing one thing well.
 
 <!-- SLIDE idea | World model idea |  | main -->
 <p class="kicker" data-at="0.3">The idea</p>
@@ -100,11 +105,11 @@ The Crafter score rewards doing many different things, not doing one thing a lot
 <!-- NOTES -->
 DreamerV3 in one sentence: learn a simulator of the game, then practise inside it.
 
-The agent plays for real and stores every step. The world model learns from those real steps.
+The agent plays the real game and keeps every step in memory. The world model learns from those real steps to predict what comes next.
 
-The actor, which picks actions, and the critic, which guesses future reward, never learn from the real game directly. They learn from 15-step dreams made by the world model.
+Two more networks do the playing. The actor decides which button to press. The critic estimates how many points the agent can still expect to get from here. Neither of them learns from the real game directly. They learn from short 15-step dreams made by the world model.
 
-Remember that split: real data trains the model, dreams train the behaviour. It comes back all the time.
+Remember that split: real play trains the world model, dreams train the actor and the critic. It comes back on almost every slide.
 
 <!-- SLIDE terms | Six terms |  | main -->
 <p class="kicker" data-at="0.3">Vocabulary</p>
@@ -121,13 +126,13 @@ Remember that split: real data trains the model, dreams train the behaviour. It 
 <!-- NOTES -->
 Six words that people mix up.
 
-The observation is the real image. Only the real side has it.
+The observation is the real picture from the game. Only the real side has it.
 
-The latent state is the model's own summary of the game: 10 thousand numbers, part memory and part random categories.
+The latent state is the model's own compressed summary of the game at one moment: about 10 thousand numbers instead of a picture. Part of it works as memory, part of it captures what is uncertain.
 
-If the model computes it while looking at the image, we call it the posterior. Without the image, it's the prior.
+If the model builds that summary while looking at the real picture, we call it the posterior. If it has to guess it without the picture, we call it the prior. Dreams only have the prior.
 
-The reward prediction is the model's guess of the reward for one state. An imagined rollout is 15 predicted states in a row. And the action is one of the 17 buttons.
+The reward prediction is the model's guess of the points for one state. An imagined rollout is 15 guessed states in a row: one dream. And the action is one of the 17 buttons.
 
 <!-- SLIDE architecture | Architecture | 1.5,3.0,4.0 | main -->
 <p class="kicker" data-at="0.3">Task 2 · data flow</p>
@@ -167,11 +172,11 @@ The reward prediction is the model's guess of the reward for one state. An imagi
 <!-- NOTES -->
 This is one training step.
 
-[First] The real half, in blue. We take 16 clips of 64 steps from memory. An encoder squeezes each image into a vector. The RSSM, the model's memory, mixes it in to get the posterior state. Four heads read that state: one redraws the image, one predicts reward, one predicts whether the episode goes on, and the critic.
+[First] The real half, in blue. We take 16 short clips of 64 steps from the agent's memory. An encoder turns each picture into a list of numbers. The RSSM, the model's memory, combines it with what it saw before to get the posterior state. Four small networks, called heads, read that state: one redraws the picture, one predicts the reward, one predicts whether the game goes on or the player dies, and the critic.
 
-[Next] The dream half, in orange. All 1024 of those states become starting points. The prior steps forward with no image, the actor picks an action, and that repeats 15 times. The dreamed rewards and values then train the actor and the critic.
+[Next] The dream half, in orange. Each of those 1024 states becomes a starting point. The prior guesses the next state with no picture, the actor picks an action, and that repeats 15 times. The dreamed rewards then train the actor and the critic.
 
-[Next] And this one line matters most: a stop-gradient, line 196 of agent.py. Whatever happens in the dream never changes the world model.
+[Next] And this one line matters most: a stop-gradient, line 196 of agent.py. It cuts the learning signal, so nothing that happens in a dream can change the world model.
 
 <!-- SLIDE losses | Losses |  | main -->
 <p class="kicker" data-at="0.3">Task 3 · losses</p>
@@ -187,11 +192,11 @@ This is one training step.
 | <code>value</code> | <span class="c-imag">imagined</span> | critic only, against the λ-return |
 </tmd></div>
 <!-- NOTES -->
-Each loss trains its own piece.
+To train a network, you measure how wrong it is with a number called a loss, and adjust the network to make that number smaller. Each loss here trains its own piece.
 
-On real data, the image loss trains the encoder, the RSSM and the decoder. The reward and continue losses train their heads.
+On real data, the image loss measures how badly the model redraws the picture. It trains the encoder, the RSSM and the decoder. The reward and continue losses train their heads.
 
-The two KL losses are the interesting ones. One teaches the prior to guess the next state without seeing it. The other keeps the posterior easy to guess. Under one nat they stop pushing. That's called free nats.
+Then two losses compare the prior and the posterior, the guess without the picture and the summary with it. One teaches the prior to guess better. The other keeps the posterior easy to guess. Once the two are close enough, these losses stop pushing. That threshold is called free nats.
 
 In the dream, the policy loss trains only the actor, and the value loss only the critic.
 
@@ -234,11 +239,11 @@ So if the reward head is wrong, the actor learns the wrong thing. Rewards more t
 <!-- NOTES -->
 The setup is short.
 
-We never touched the official code. Everything we changed is a command-line flag or one of our own scripts.
+We never changed the official DreamerV3 code. Everything we changed is an option on the command line, or one of our own scripts.
 
-One number to remember: the train ratio is 512. Each real step gets replayed about 512 times during training. That's why the GPU is always busy.
+One number to remember: the train ratio is 512. Each real step gets reused about 512 times during training. That's why it learns from so little real play, and why the graphics card is always busy.
 
-Same Docker image on the laptop and on the cluster.
+Everything is packaged in one Docker image, a ready-made software box, so it runs the same on a laptop and on the cluster.
 
 <!-- SLIDE perun-access | Reaching PERUN |  | main -->
 <p class="kicker" data-at="0.3">HPC · access</p>
@@ -265,11 +270,11 @@ Host perun
 <!-- NOTES -->
 Now the cluster, and exactly what we typed.
 
-PERUN only lets in the TUKE network, so step one is the TUKE VPN.
+PERUN only accepts connections from the university network, so step one is the TUKE VPN.
 
-Then SSH. We saved the address and key in the SSH config once, so after that it's just "ssh perun".
+Then SSH, the standard tool to open a terminal on a remote computer. We saved the address and key in a config file once, so after that it's just "ssh perun".
 
-You land on the login node. Everyone shares it, so you only edit files, use git and talk to the scheduler, SLURM. Anything heavy, Python, the container, big copies, runs as a job on a GPU node.
+You land on the login node, the front door that everyone shares. There you only edit files, use git, and talk to SLURM, the queue system that hands out the graphics cards. Anything heavy, like Python or big copies, has to run as a job on a GPU machine.
 
 <!-- SLIDE perun-container | Container | 1.5,3.0 | main -->
 <p class="kicker" data-at="0.3">HPC · container</p>
@@ -285,13 +290,11 @@ apptainer exec --nv --no-home \
   -B ~/dreamerv3-crafter:/app -B $LOGROOT:/logdir \
   dreamerv3.sif sh /app/upstream/entrypoint.sh python ...</pre>
 <!-- NOTES -->
-The cluster doesn't run Docker. It runs Apptainer.
+The cluster doesn't run Docker. It runs Apptainer, a similar tool made for clusters.
 
-So we turn our Docker image into one Apptainer file, a .sif. We do that conversion inside Docker, since Apptainer isn't on our laptops.
+So we turn our Docker image into one Apptainer file, a .sif. We do that conversion inside Docker, since Apptainer isn't on our laptops. Then rsync, a copy tool, sends it over. The -P flag means the copy picks up where it left off if the VPN drops.
 
-Then rsync copies it over. The -P flag means the copy picks up where it left off if the VPN drops.
-
-[Next] Every job runs through apptainer exec. --nv hands it the GPU. The two -B options plug our code and our log folder into the container. Since the code is plugged in from outside, a code change is just a git pull. No new image.
+[Next] Every job runs through apptainer exec. --nv gives it the graphics card. The two -B options plug our code and our log folder into the container. Since the code is plugged in from outside, a code change is just a git pull. No new image.
 
 <!-- SLIDE perun-submit | Submit a run | 1.5,3.0,4.0 | main -->
 <p class="kicker" data-at="0.3">HPC · launch</p>
@@ -321,7 +324,7 @@ On the login node: git pull, then sbatch with our training script. sbatch doesn'
 
 Every run gets an ID: date, short name, seed. It goes into EXPERIMENTS.md before we submit, so nothing gets lost.
 
-For the horizon experiment we add one flag: imag_length 5 or 30.
+For our experiment we add one option: imag_length 5 or 30. That's how many steps each dream lasts, the horizon.
 
 [Next] The top of the script asks for resources: one GPU, 8 cores, 64 gigabytes of RAM, four days max. Keep the 64 gigabytes in mind.
 
@@ -363,11 +366,11 @@ sbatch slurm/04_openloop.sbatch &lt;openloop-id&gt; &lt;run-id&gt; ckpt 10
 <span class="cm"># laptop: bring back the small logs</span>
 rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/</pre>
 <!-- NOTES -->
-A checkpoint is several gigabytes, so even copying one counts as heavy work. We run the copy as a short job with srun, never on the login node. That's how we kept the 50 thousand step checkpoint as a baseline.
+A checkpoint is several gigabytes, so even copying one counts as heavy work. We run the copy as a short job with srun, never on the login node. That's how we kept the 50 thousand step checkpoint as a baseline to compare against.
 
-Evaluation and the open-loop test are their own sbatch jobs. Evaluation plays 50 games on fixed worlds.
+Testing the agents and the open-loop test, which you'll see later, are their own sbatch jobs. Testing plays 50 games on fixed worlds, the same for every agent.
 
-Then rsync brings back only the small logs into our repo. Checkpoints stay on the cluster, and scratch deletes them after 60 days.
+Then rsync brings back only the small log files into our repo. Checkpoints stay on the cluster's scratch storage, which is temporary and deletes files after 60 days.
 
 <!-- SLIDE perun-script | perun.sh |  | main -->
 <p class="kicker" data-at="0.3">HPC · our helper</p>
@@ -411,13 +414,13 @@ But nothing depends on the script. The plain commands work on their own.
   <li>Job 172547: the JAX transfer guard crashed open loop on GPU only → explicit <code>jax.device_get</code></li>
 </ul>
 <!-- NOTES -->
-We went step by step: laptop test, a session on a cluster node, a short smoke test, then the long runs. Honestly, we didn't keep a record of the cluster-node session.
+We went step by step: a test on the laptop, a session on a cluster machine, a short smoke test, then the long runs. Honestly, we didn't keep a record of the cluster-machine session.
 
 The short tests paid off twice.
 
-The first smoke job hit its 30-minute limit, because the duration flag is ignored. We switched to a step limit.
+The first smoke job hit its 30-minute limit, because the time option is ignored. We switched to a step limit.
 
-Our first open-loop test crashed only on the GPU. JAX refused a hidden copy from GPU to CPU, so we made it explicit.
+Our first open-loop test crashed only on the graphics card. JAX, the library DreamerV3 is written in, refused to copy data from the graphics card to the computer without being told to. We made the copy explicit.
 
 Both cost us minutes instead of days of GPU time.
 
@@ -439,11 +442,11 @@ Both cost us minutes instead of days of GPU time.
   </div>
 </div>
 <!-- NOTES -->
-The GPU was busy 84 to 89 percent of the time. About 16 game steps a second, 9 hours per 500 thousand steps, 150 GPU-hours total.
+The graphics card was busy 84 to 89 percent of the time. About 16 game steps a second, 9 hours per 500 thousand steps, 150 GPU-hours in total.
 
-Since the GPU was the bottleneck, we ran seeds side by side instead of trying to speed one up.
+Since the graphics card was the bottleneck, we ran several runs side by side instead of trying to speed one up.
 
-The one real failure was memory. The replay buffer keeps every step in RAM, about 6 gigabytes per 100 thousand steps. At 960 thousand that's 58 or 59 gigabytes. Saving a checkpoint on top went over our 64, and SLURM killed all nine runs.
+The one real failure was memory. The replay buffer, the agent's memory of every step it played, sits in the computer's RAM, about 6 gigabytes per 100 thousand steps. At 960 thousand that's 58 or 59 gigabytes. Saving a checkpoint on top went over the 64 we had asked for, and SLURM killed all nine runs.
 
 A full million needs about 70. Next time we'd ask for 96.
 
@@ -453,11 +456,13 @@ A full million needs about 70. Next time we'd ask for 96.
 <img class="fig wide" data-at="0.9" src="assets/horizons.svg" alt="Return, episode length, value loss and image loss, mean of 3 seeds">
 <div class="legend" data-at="1.2"><span class="dot b"></span>horizon 15 <b>11.45</b><span class="dot o"></span>horizon 5 <b>10.03</b><span class="dot g"></span>horizon 30 <b>11.09</b><em>return at 950k, 3 seeds</em></div>
 <!-- NOTES -->
-Now the results. Each curve is the average of three seeds. Blue is the default horizon, 15. Orange is 5, green is 30.
+Now the results. The return is the total points the agent collects in one game.
+
+We ran each setting three times with different random starts, called seeds, and each curve is their average. Blue is the default horizon, 15 dream steps. Orange is 5, green is 30.
 
 Return goes up for all three, and horizon 15 ends on top at 11.45.
 
-Look at episode length, though. Between 500 thousand and 950 thousand steps, return goes up by half, but episodes only get 4 percent longer. The agent isn't surviving longer. It's getting more done per life.
+Look at episode length, though. Between 500 thousand and 950 thousand steps, return goes up by half, but games only get 4 percent longer. The agent isn't surviving longer. It's getting more done per life.
 
 The image loss drops early and then flattens out.
 
@@ -473,9 +478,9 @@ The image loss drops early and then flattens out.
 </div>
 <p class="foot" data-at="1.2">Crafter score on the same 50 worlds (seed 100), eval mode. At ~495k one seed was stuck at 5.6 %; by ~960k it caught up.</p>
 <!-- NOTES -->
-Everyone plays the same 50 worlds.
+Every agent plays the same 50 worlds. The percentage is the Crafter score from earlier, so higher means it unlocks more of the achievements more often.
 
-Random agent: 1.4 percent. Early checkpoint: 2.7. 213 thousand: 4.3. 495 thousand: 11.3. And the final agents: 23 percent, return 11.56.
+Random agent: 1.4 percent. The early checkpoint at 50 thousand steps: 2.7. 213 thousand: 4.3. 495 thousand: 11.3. And the final agents: 23 percent, and 11.56 points per game.
 
 Every stage beats the one before.
 
@@ -511,11 +516,11 @@ Let it run for half a minute, then move on.
 <!-- NOTES -->
 Can the model see the future?
 
-It watches 32 real frames, the green border, then has to imagine the next 32 from the actions alone, the red border. Top row is reality, middle is the prediction, bottom is the difference.
+It watches 32 real frames, the green border, then has to imagine the next 32 from the button presses alone, the red border. Top row is reality, middle is the prediction, bottom is the difference.
 
 The layout and the player hold up. Small things like trees and cows fade first.
 
-We compare against the laziest baseline possible: repeat the last real frame. At 960 thousand, the model only beats it from step 7 to step 12. At 213 thousand it won from step 7 to the end, partly because the better agent reaches night and caves, which are harder to predict.
+To judge the error, we compare against the laziest guess possible: just repeat the last real frame. At 960 thousand, the model only beats that from step 7 to step 12. At 213 thousand it won from step 7 to the end, partly because the better agent reaches night and caves, which are harder to predict.
 
 <!-- SLIDE reward | Reward prediction |  | main -->
 <p class="kicker" data-at="0.3">Task 4–5 · rewards</p>
@@ -556,11 +561,11 @@ Two caveats. Damage from zombies or hunger is never predicted. And this is one s
 <!-- NOTES -->
 Our experiment changed one thing: how far the agent dreams. 5 steps, the default 15, or 30.
 
-The default wins. Return 11.56, score 23 percent, and every horizon-15 seed beats every other seed.
+The default wins. 11.56 points per game, score 23 percent, and every horizon-15 seed beats every other seed.
 
-Horizon 30 learns fastest early and leads until about 600 thousand, then falls behind. Horizon 5 grabs quick rewards but rarely builds a furnace, the longest chain.
+Horizon 30 learns fastest early and leads until about 600 thousand, then falls behind. Horizon 5 grabs quick rewards but rarely builds a furnace, the end of the longest chain.
 
-Our guess, which we didn't test: at 5, far rewards only arrive through the critic's estimate. At 30, every extra dreamed step adds model error, so the actor trains on worse dreams.
+Our guess, which we didn't test: at 5, rewards further away only reach the actor through the critic's estimate. At 30, every extra dreamed step adds prediction error, so the actor trains on worse dreams.
 
 <!-- SLIDE paper | Paper comparison |  | main -->
 <p class="kicker" data-at="0.3">Comparison</p>
@@ -573,13 +578,13 @@ Our guess, which we didn't test: at 5, far rewards only arrive through the criti
 | Ours, random | – | 50 ep. | 1.4 % | 1.52 |
 </tmd></div>
 <!-- NOTES -->
-How do we compare with the paper?
+How do we compare with the original DreamerV3 paper?
 
-Our random agent matches theirs, 1.4 against 1.6, so the evaluation behaves the same.
+Our random agent matches theirs, 1.4 against 1.6 percent, so our testing behaves the same.
 
-Our return, 11.56, sits inside their 11.7 plus or minus 1.9.
+Our points per game, 11.56, sits inside their 11.7 plus or minus 1.9.
 
-Our score is higher, 23 against 14.5. Most likely that's the protocol. They average over all training episodes, including the early clueless ones. We test only the final agent. We couldn't compute their version because our logs don't keep achievements per episode.
+Our score is higher, 23 against 14.5. Most likely that's because we measure differently. They average over every game played during training, including the early clueless ones. We test only the final agent. We couldn't compute their version because our logs don't record achievements per game.
 
 <!-- SLIDE errors | Errors and limits |  | main -->
 <p class="kicker" data-at="0.3">Task 8 · errors</p>
@@ -593,13 +598,13 @@ Our score is higher, 23 against 14.5. Most likely that's the protocol. They aver
 <!-- NOTES -->
 Where it fails.
 
-Crafter only shows a small window around the player. A zombie walking in from off-screen can't be predicted. That probably explains some of the missed damage.
+Crafter only shows a small window around the player. A zombie walking in from off-screen can't be predicted. That probably explains some of the damage the model never sees coming.
 
-Crafter is also random: zombie spawns, cow moves, noise at night. Part of the prediction error is just that.
+Crafter is also random: zombies appear at random, cows wander, night adds noise. Part of the prediction error is just that.
 
-Two gaps in our own tests. No death happened inside a test window, so the continue head was never really tested. And we never looked at the latent states directly.
+Two gaps in our own tests. No death happened inside a test window, so the head that predicts the end of the game was never really tested. And we never looked at the latent states directly.
 
-Last point: the predicted images are blurry, and the agent still gets to 23 percent. It learns from predicted rewards and values, not from pixels.
+Last point: the predicted pictures are blurry, and the agent still gets to 23 percent. It learns from predicted points and values, not from pixels.
 
 <!-- SLIDE next-time | What we would change |  | main -->
 <p class="kicker" data-at="0.3">Lessons</p>
@@ -669,7 +674,7 @@ As a player: in principle, yes. But look at the gap. Crafter is a tiny top-down 
 
 As the game engine itself: no. Our own test shows the predictions drift after about ten steps. A game has to stay consistent for hours.
 
-Where this realistically helps games today is test bots, automated playtesting and smarter NPCs.
+Where this realistically helps games today is test bots, automated playtesting and smarter non-player characters.
 
 <!-- SLIDE limits | Robotics and limits |  | main -->
 <p class="kicker" data-at="0.3">Applications · limits</p>

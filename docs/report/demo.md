@@ -7,7 +7,7 @@ timer; record it if the assessment asks for a video.
 
 Total: about 13 minutes, with 2 minutes of buffer for questions.
 
-For a longer talk with slides (about 20 minutes, including the PERUN
+For a longer talk with slides (about 24 minutes, including the PERUN
 commands and real-world applications), use the deck in
 [`presentation/`](../../presentation/README.md) and its per-slide script
 `presentation/SCRIPT.md`.

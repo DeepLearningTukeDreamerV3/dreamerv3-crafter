@@ -3,7 +3,7 @@
 Slide deck for the final talk: goals, chronology, how DreamerV3 works, how
 we ran it on PERUN (the plain commands behind `scripts/perun.sh`), results,
 errors and real-world applications. 31 slides plus 4 backup slides for
-questions; about 20 minutes with the full script.
+questions; about 24 minutes with the full script.
 
 It is a [HyperFrames](https://hyperframes.heygen.com) slideshow: an HTML
 page with one scene per slide, served by the `hyperframes` command line
