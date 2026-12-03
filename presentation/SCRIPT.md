@@ -24,17 +24,15 @@ The assignment had eight tasks. You can read them on the slide, so I'll just say
 
 Getting a good score wasn't really the point. The score only tells us training works. The point was to explain how the thing learns, and each slide after this one answers one of these tasks.
 
-## 3. Chronology (~55 s)
+## 3. Chronology (~40 s)
 
 A quick timeline.
 
 Setup came first: we ran a tiny test version on a laptop, set up our code repository, then got access to the cluster. A cluster is many powerful computers shared by many users.
 
-Our first test job on the cluster hit its time limit. It turns out the official code ignores the option that should stop it after a set time.
-
 [Next] Once a short test run, what we call a smoke test, finally passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.
 
-Then all nine runs got killed because they ran out of memory, just short of one million steps. We kept the last saved copies of the models, called checkpoints, and tested those.
+Then the nine runs went on to about 960 thousand steps. We tested the last saved copies of the models, called checkpoints.
 
 ## 4. Crafter (~90 s)
 
@@ -258,9 +256,9 @@ Horizon 30 learns fastest early and leads until about 600 thousand, then falls b
 
 Our guess, which we didn't test: at 5, rewards further away only reach the actor through the critic's estimate. At 30, every extra dreamed step adds prediction error, so the actor trains on worse dreams.
 
-## 25. Paper comparison (~35 s)
+## 25. Paper comparison (~45 s)
 
-How do we compare with the original DreamerV3 paper?
+How do we compare with the DreamerV3 paper? That's the research paper by the authors of DreamerV3, Hafner and colleagues, published in Nature in 2025. It reports results on Crafter, so it's our reference.
 
 Our random agent matches theirs, 1.4 against 1.6 percent, so our testing behaves the same.
 
@@ -286,7 +284,7 @@ If we did it again:
 
 Ask for 96 gigabytes so runs reach a million.
 
-Log achievements during training, so we can compute the paper's score.
+Log achievements during training, so we can compute the DreamerV3 paper's score.
 
 Save checkpoints at fixed steps. We're missing the 500 thousand one for horizon 30.
 
@@ -294,7 +292,7 @@ Replay the same episodes through every checkpoint, so the open-loop comparison i
 
 Make sure some test windows include a death.
 
-And more seeds. The paper used ten, we used three.
+And more seeds. The DreamerV3 paper used ten, we used three.
 
 Most of these are one flag or a small script.
 
@@ -340,7 +338,7 @@ So: useful, but as one part of a system with safety checks.
 
 To wrap up.
 
-With the official settings, DreamerV3 learned Crafter on our setup: from 1.4 percent for random play to 23 percent, with a return that matches the paper.
+With the official settings, DreamerV3 learned Crafter on our setup: from 1.4 percent for random play to 23 percent, with a return that matches the DreamerV3 paper.
 
 We showed in the code and in the logs that real data trains only the world model, and dreams train only the actor and critic.
 

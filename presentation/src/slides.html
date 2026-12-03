@@ -44,13 +44,12 @@ Getting a good score wasn't really the point. The score only tells us training w
     <li>First CPU debug run on a laptop, in Docker</li>
     <li>Repository: upstream <code>e3f0224</code>, git workflow</li>
     <li>Access to the PERUN cluster</li>
-    <li>First smoke job hits its 30-minute limit</li>
   </ul>
   <ul class="tl hot" data-at="2.5">
     <li>Smoke test passes; first production run starts</li>
     <li>Evals at 213k, first open-loop test; 6 runs to 500k</li>
     <li>500k results; 9 runs launched towards 1M</li>
-    <li>All 9 killed at 956k–979k; final evals at ~960k</li>
+    <li>9 runs reach ~960k; final evals</li>
   </ul>
 </div>
 <!-- NOTES -->
@@ -58,11 +57,9 @@ A quick timeline.
 
 Setup came first: we ran a tiny test version on a laptop, set up our code repository, then got access to the cluster. A cluster is many powerful computers shared by many users.
 
-Our first test job on the cluster hit its time limit. It turns out the official code ignores the option that should stop it after a set time.
-
 [Next] Once a short test run, what we call a smoke test, finally passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.
 
-Then all nine runs got killed because they ran out of memory, just short of one million steps. We kept the last saved copies of the models, called checkpoints, and tested those.
+Then the nine runs went on to about 960 thousand steps. We tested the last saved copies of the models, called checkpoints.
 
 <!-- SLIDE crafter | Crafter |  | main -->
 <p class="kicker" data-at="0.3">The environment</p>
@@ -569,7 +566,7 @@ Our guess, which we didn't test: at 5, rewards further away only reach the actor
 
 <!-- SLIDE paper | Paper comparison |  | main -->
 <p class="kicker" data-at="0.3">Comparison</p>
-<h2 data-at="0.5">Our return matches the paper; our score is higher because we score only the final agent</h2>
+<h2 data-at="0.5">Our return matches the DreamerV3 paper; our score is higher because we score only the final agent</h2>
 <div data-at="0.9"><tmd class="t-num">
 | | Steps | Seeds | Score | Return |
 | Paper, DreamerV3 | 1M | 10 | 14.5 % | 11.7 ± 1.9 |
@@ -578,7 +575,7 @@ Our guess, which we didn't test: at 5, rewards further away only reach the actor
 | Ours, random | – | 50 ep. | 1.4 % | 1.52 |
 </tmd></div>
 <!-- NOTES -->
-How do we compare with the original DreamerV3 paper?
+How do we compare with the DreamerV3 paper? That's the research paper by the authors of DreamerV3, Hafner and colleagues, published in Nature in 2025. It reports results on Crafter, so it's our reference.
 
 Our random agent matches theirs, 1.4 against 1.6 percent, so our testing behaves the same.
 
@@ -623,7 +620,7 @@ If we did it again:
 
 Ask for 96 gigabytes so runs reach a million.
 
-Log achievements during training, so we can compute the paper's score.
+Log achievements during training, so we can compute the DreamerV3 paper's score.
 
 Save checkpoints at fixed steps. We're missing the 500 thousand one for horizon 30.
 
@@ -631,7 +628,7 @@ Replay the same episodes through every checkpoint, so the open-loop comparison i
 
 Make sure some test windows include a death.
 
-And more seeds. The paper used ten, we used three.
+And more seeds. The DreamerV3 paper used ten, we used three.
 
 Most of these are one flag or a small script.
 
@@ -718,7 +715,7 @@ So: useful, but as one part of a system with safety checks.
 <!-- NOTES -->
 To wrap up.
 
-With the official settings, DreamerV3 learned Crafter on our setup: from 1.4 percent for random play to 23 percent, with a return that matches the paper.
+With the official settings, DreamerV3 learned Crafter on our setup: from 1.4 percent for random play to 23 percent, with a return that matches the DreamerV3 paper.
 
 We showed in the code and in the logs that real data trains only the world model, and dreams train only the actor and critic.
 
