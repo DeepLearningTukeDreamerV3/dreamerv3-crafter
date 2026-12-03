@@ -2,8 +2,8 @@
 
 Slide deck for the final talk: goals, chronology, how DreamerV3 works, how
 we ran it on PERUN (the plain commands behind `scripts/perun.sh`), results,
-errors and real-world applications. 31 slides plus 4 backup slides for
-questions; about 24 minutes with the full script.
+errors and real-world applications. 37 slides plus 4 backup slides for
+questions; about 30 minutes with the full script.
 
 It is a [HyperFrames](https://hyperframes.heygen.com) slideshow: an HTML
 page with one scene per slide, served by the `hyperframes` command line
@@ -54,6 +54,6 @@ Fonts and GSAP are in `assets/`, so the deck runs offline; only the first
 3. Check: `npm run check-deck`.
 
 Every number on the slides comes from `docs/report/report.md`. The
-application slides (28 to 30) cite published work, not our results.
+application slides (34 to 36) cite published work, not our results.
 Do not use `hyperframes render`: it turns a deck into a video and keeps only
 the first slide.

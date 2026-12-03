@@ -94,6 +94,51 @@
       .tl time { display: block; font: 700 30px var(--mono); color: var(--grass); margin-bottom: 4px; }
 
       /* idea loop, hops, stages, cards */
+      /* replay buffer + update diagram */
+      .buf { position: relative; height: 96px; background: #ebe8df; border-radius: 12px; overflow: hidden; }
+      .buf i { position: absolute; top: 0; bottom: 0; border-right: 4px solid var(--paper); }
+      .buf i:nth-child(odd) { background: #a9c9a4; } .buf i:nth-child(even) { background: #8fb98a; }
+      .buf u { position: absolute; top: 14px; bottom: 14px; width: 10px; background: var(--imag); border-radius: 3px; }
+      .buf .now { position: absolute; top: 0; bottom: 0; right: 0; width: 6px; background: var(--warn); }
+      .buf-cap { display: flex; justify-content: space-between; font: 400 30px var(--sans); color: var(--ink2); margin-top: 10px; }
+      .upd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 34px; }
+      .upd > div { border: 3px solid var(--line); border-radius: 18px; padding: 24px 28px; background: var(--card); }
+      .upd b { display: block; font: 800 40px var(--sans); margin-bottom: 8px; }
+      .upd span { font: 400 32px/1.3 var(--sans); color: var(--ink2); }
+      .upd .r { border-color: var(--real); } .upd .r b { color: var(--real); }
+      .upd .m { border-color: var(--imag); } .upd .m b { color: var(--imag); }
+      .math { margin-top: 30px; font: 700 40px var(--mono); color: var(--ink); }
+      .math em { font-style: normal; color: var(--grass); }
+      /* dream length diagram */
+      .dreams { display: flex; flex-direction: column; gap: 34px; margin-top: 20px; }
+      .dream { display: grid; grid-template-columns: 230px auto 1fr; align-items: center; gap: 24px; }
+      .dream > b { font: 800 40px var(--sans); }
+      .cells { display: flex; gap: 4px; }
+      .cells s { width: 24px; height: 54px; border-radius: 6px; text-decoration: none; position: relative; }
+      .cells .r0 { background: var(--real); }
+      .cells .im { background: var(--imag); }
+      .cells .gh { border: 3px dashed var(--line); }
+      .cells .st::after { content: "★"; position: absolute; top: -46px; left: -5px; font-size: 34px; color: #d39b00; }
+      .dream > span { font: 400 32px/1.3 var(--sans); color: var(--ink2); }
+      /* SVG diagrams */
+      .fig { width: 1680px; }
+      .dia { width: 100%; height: auto; display: block; overflow: visible; }
+      .dia text { font-family: var(--sans); }
+      .dia text:not([fill]) { fill: var(--ink); }
+      .dia .b { font-size: 40px; font-weight: 800; }
+      .dia .s { font-size: 32px; } .dia .s:not([fill]) { fill: var(--ink2); }
+      .dia .xs { font-size: 28px; } .dia .xs:not([fill]) { fill: var(--ink2); }
+      .dia text.w { fill: #fff; }
+      .dia .bb { font-weight: 800; fill: var(--ink); }
+      .dia .box { fill: var(--card); stroke-width: 4; }
+      .dia .ar, .dia .ar line, .dia .ar path { stroke: var(--ink2); stroke-width: 4; }
+      .dia .arl { stroke: var(--ink2); stroke-width: 4; }
+      .dia .ah, .dia .ar .ah { fill: var(--ink2); stroke: none; }
+      .dia .node1 rect { fill: #a9c9a4; } .dia .node2 rect { fill: #e8b48f; }
+      .dia .node1 text, .dia .node2 text { font-size: 36px; font-weight: 700; }
+      .dia .node1 rect.key { stroke: var(--warn); stroke-width: 6; }
+      .dia .step rect { fill: var(--card); stroke: var(--line); stroke-width: 4; }
+      .dia .step rect.warnbox { fill: #f7e3c8; } .dia .step rect.gpu { fill: #cfe0f3; }
       .loop, .hops { display: flex; align-items: stretch; gap: 22px; }
       .node, .hop { flex: 1; border-radius: 18px; padding: 30px; background: var(--card); border: 3px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
       .node b, .hop b { font: 800 44px var(--sans); }
