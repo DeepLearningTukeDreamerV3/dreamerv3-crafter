@@ -22,17 +22,17 @@ The assignment had eight tasks. You can read them on the slide, so I'll just say
 
 Getting a good score wasn't really the point. The score only tells us training works. The point was to explain how the thing learns, and each slide after this one answers one of these tasks.
 
-## 3. Chronology (~40 s)
+## 3. Chronology (~35 s)
 
 A quick timeline.
 
-October was setup: the debug config on a laptop in Docker, then the repo, then cluster access on the 23rd.
+Setup came first: the debug config on a laptop in Docker, then the repo, then access to the cluster.
 
-Our first cluster job in November hit its time limit. It turns out the official code ignores the duration flag.
+Our first cluster job hit its time limit. It turns out the official code ignores the duration flag.
 
-[Next] Once the smoke test passed on November 23rd, it all went fast. First results the next day. Six runs at 500 thousand steps on the 25th.
+[Next] Once the smoke test passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.
 
-On the 26th all nine runs got killed by a memory limit, just short of one million steps. We evaluated the last checkpoints we had.
+Then all nine runs got killed by a memory limit, just short of one million steps. We evaluated the last checkpoints we had.
 
 ## 4. Crafter (~40 s)
 
