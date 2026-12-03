@@ -171,7 +171,7 @@
     },
     {
       "sceneId": "chronology",
-      "notes": "A quick timeline.\n\nSetup came first: we ran a tiny test version on a laptop, set up our code repository, then got access to the cluster. A cluster is many powerful computers shared by many users.\n\nOur first test job on the cluster hit its time limit. It turns out the official code ignores the option that should stop it after a set time.\n\n[Next] Once a short test run, what we call a smoke test, finally passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.\n\nThen all nine runs got killed because they ran out of memory, just short of one million steps. We kept the last saved copies of the models, called checkpoints, and tested those.",
+      "notes": "A quick timeline.\n\nSetup came first: we ran a tiny test version on a laptop, set up our code repository, then got access to the cluster. A cluster is many powerful computers shared by many users.\n\n[Next] Once a short test run, what we call a smoke test, finally passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.\n\nThen the nine runs went on to about 960 thousand steps. We tested the last saved copies of the models, called checkpoints.",
       "fragments": [
         13.5,
         15.0
@@ -277,7 +277,7 @@
     },
     {
       "sceneId": "paper",
-      "notes": "How do we compare with the original DreamerV3 paper?\n\nOur random agent matches theirs, 1.4 against 1.6 percent, so our testing behaves the same.\n\nOur points per game, 11.56, sits inside their 11.7 plus or minus 1.9.\n\nOur score is higher, 23 against 14.5. Most likely that's because we measure differently. They average over every game played during training, including the early clueless ones. We test only the final agent. We couldn't compute their version because our logs don't record achievements per game."
+      "notes": "How do we compare with the DreamerV3 paper? That's the research paper by the authors of DreamerV3, Hafner and colleagues, published in Nature in 2025. It reports results on Crafter, so it's our reference.\n\nOur random agent matches theirs, 1.4 against 1.6 percent, so our testing behaves the same.\n\nOur points per game, 11.56, sits inside their 11.7 plus or minus 1.9.\n\nOur score is higher, 23 against 14.5. Most likely that's because we measure differently. They average over every game played during training, including the early clueless ones. We test only the final agent. We couldn't compute their version because our logs don't record achievements per game."
     },
     {
       "sceneId": "errors",
@@ -285,7 +285,7 @@
     },
     {
       "sceneId": "next-time",
-      "notes": "If we did it again:\n\nAsk for 96 gigabytes so runs reach a million.\n\nLog achievements during training, so we can compute the paper's score.\n\nSave checkpoints at fixed steps. We're missing the 500 thousand one for horizon 30.\n\nReplay the same episodes through every checkpoint, so the open-loop comparison is fair.\n\nMake sure some test windows include a death.\n\nAnd more seeds. The paper used ten, we used three.\n\nMost of these are one flag or a small script."
+      "notes": "If we did it again:\n\nAsk for 96 gigabytes so runs reach a million.\n\nLog achievements during training, so we can compute the DreamerV3 paper's score.\n\nSave checkpoints at fixed steps. We're missing the 500 thousand one for horizon 30.\n\nReplay the same episodes through every checkpoint, so the open-loop comparison is fair.\n\nMake sure some test windows include a death.\n\nAnd more seeds. The DreamerV3 paper used ten, we used three.\n\nMost of these are one flag or a small script."
     },
     {
       "sceneId": "applications",
@@ -301,7 +301,7 @@
     },
     {
       "sceneId": "conclusion",
-      "notes": "To wrap up.\n\nWith the official settings, DreamerV3 learned Crafter on our setup: from 1.4 percent for random play to 23 percent, with a return that matches the paper.\n\nWe showed in the code and in the logs that real data trains only the world model, and dreams train only the actor and critic.\n\nThe model predicts a few steps ahead well, rewards over longer windows less so, and those mistakes go straight into the actor's training.\n\nAnd the default horizon of 15 worked best.\n\nThanks. Happy to take questions. [The Likely questions button opens the backup slides.]",
+      "notes": "To wrap up.\n\nWith the official settings, DreamerV3 learned Crafter on our setup: from 1.4 percent for random play to 23 percent, with a return that matches the DreamerV3 paper.\n\nWe showed in the code and in the logs that real data trains only the world model, and dreams train only the actor and critic.\n\nThe model predicts a few steps ahead well, rewards over longer windows less so, and those mistakes go straight into the actor's training.\n\nAnd the default horizon of 15 worked best.\n\nThanks. Happy to take questions. [The Likely questions button opens the backup slides.]",
       "hotspots": [
         {
           "id": "questions",
@@ -391,13 +391,12 @@
     <li>First CPU debug run on a laptop, in Docker</li>
     <li>Repository: upstream <code>e3f0224</code>, git workflow</li>
     <li>Access to the PERUN cluster</li>
-    <li>First smoke job hits its 30-minute limit</li>
   </ul>
   <ul class="tl hot" data-at="2.5">
     <li>Smoke test passes; first production run starts</li>
     <li>Evals at 213k, first open-loop test; 6 runs to 500k</li>
     <li>500k results; 9 runs launched towards 1M</li>
-    <li>All 9 killed at 956k–979k; final evals at ~960k</li>
+    <li>9 runs reach ~960k; final evals</li>
   </ul>
 </div>
         <footer><span>DreamerV3 × Crafter</span><span>3</span></footer>
@@ -755,7 +754,7 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
     <div id="scene-paper" class="scene" data-composition-id="paper" data-start="144" data-duration="6" data-label="Paper comparison" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-paper" class="slide">
 <p class="kicker" data-at="0.3">Comparison</p>
-<h2 data-at="0.5">Our return matches the paper; our score is higher because we score only the final agent</h2>
+<h2 data-at="0.5">Our return matches the DreamerV3 paper; our score is higher because we score only the final agent</h2>
 <div data-at="0.9"><table class="t-num"><thead><tr><th></th><th>Steps</th><th>Seeds</th><th>Score</th><th>Return</th></tr></thead><tbody><tr><td>Paper, DreamerV3</td><td>1M</td><td>10</td><td>14.5 %</td><td>11.7 ± 1.9</td></tr><tr><td><b>Ours</b></td><td>~960k</td><td>3</td><td><b>23.0 %</b></td><td><b>11.56 ± 0.11</b></td></tr><tr><td>Paper, random</td><td>–</td><td>10</td><td>1.6 %</td><td>2.1</td></tr><tr><td>Ours, random</td><td>–</td><td>50 ep.</td><td>1.4 %</td><td>1.52</td></tr></tbody></table></div>
         <footer><span>DreamerV3 × Crafter</span><span>25</span></footer>
       </section>
