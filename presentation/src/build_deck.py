@@ -40,7 +40,9 @@ for meta, body in zip(blocks[::2], blocks[1::2]):
     sid, label, frags, kind = [x.strip() for x in meta.split("|")]
     html, notes = body.split("<!-- NOTES -->")
     html = re.sub(r'<tmd class="([^"]*)">(.*?)</tmd>', tmd, html, flags=re.S)
-    notes = " ".join(notes.split())
+    # Keep blank-line paragraphs; collapse other whitespace.
+    paras = re.split(r"\n\s*\n", notes.strip())
+    notes = "\n\n".join(" ".join(p.split()) for p in paras)
     fr = [float(f) for f in frags.split(",")] if frags else []
     slides.append((sid, label, html, notes, fr, kind == "branch"))
 
