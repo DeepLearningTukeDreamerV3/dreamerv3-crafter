@@ -115,6 +115,7 @@ analysis/            plotting scripts and notebooks;
 docs/figures/        figures for the report, named after the run ID
 presentation/        HyperFrames slide deck for the final talk, SCRIPT.md (what to say
                      per slide), src/ (slide sources and build_deck.py)
+package.json         npm scripts for the deck only: npm run present / build-deck / check-deck
 runs/                small logs of finished runs (metrics, scores, config)
 slurm/               SLURM job scripts for the PERUN cluster
 Dockerfile, compose.yaml, DOCKER.md   Docker setup
