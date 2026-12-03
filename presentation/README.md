@@ -20,10 +20,13 @@ tool. It needs Node.js on the laptop (not Docker, not Python).
 
 ## Present
 
+From the repo root:
+
 ```sh
-cd presentation/composition
-npx --yes hyperframes@0.10.10 present .
+npm run present
 ```
+
+(the same as `npx --yes hyperframes@0.10.10 present presentation/composition`).
 
 Open the printed URL (`http://localhost:3004`). Arrow keys or space move
 between slides; a slide with parts reveals them one click at a time. Press
@@ -45,9 +48,10 @@ Fonts and GSAP are in `assets/`, so the deck runs offline; only the first
    `<!-- SLIDE id | Label | fragments | main -->`, the slide HTML,
    `<!-- NOTES -->`, then what to say. A `<tmd>` element holds a table
    written as `| a | b |` rows.
-2. Rebuild from the repo root: `python3 presentation/src/build_deck.py`
-   (standard library only, so host Python is fine).
-3. Check: `cd presentation/composition && npx --yes hyperframes@0.10.10 check`.
+2. Rebuild from the repo root: `npm run build-deck` (runs
+   `python3 presentation/src/build_deck.py`; standard library only, so
+   host Python is fine).
+3. Check: `npm run check-deck`.
 
 Every number on the slides comes from `docs/report/report.md`. The
 application slides (28 to 30) cite published work, not our results.

@@ -1,0 +1,10 @@
+{
+  "name": "dreamerv3-crafter",
+  "private": true,
+  "description": "Only for the slide deck in presentation/; the project itself runs in Docker (Python).",
+  "scripts": {
+    "present": "npx --yes hyperframes@0.10.10 present presentation/composition",
+    "check-deck": "npx --yes hyperframes@0.10.10 check presentation/composition",
+    "build-deck": "python3 presentation/src/build_deck.py"
+  }
+}
