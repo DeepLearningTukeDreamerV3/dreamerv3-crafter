@@ -139,6 +139,8 @@ Plain-language definitions. Add terms when you meet new ones.
 
 - **SLURM** — job scheduler on a cluster. See [`hpc.md`](hpc.md).
 - **Partition** — group of nodes (e.g. GPU nodes).
+- **QOS** (quality of service) — SLURM label that sets a job's limits
+  and priority; on PERUN, `--qos` and `-A` name our project allocation.
 - **Apptainer** (formerly Singularity) — container runtime on clusters.
   Runs `.sif` images converted from our Docker image.
 - **Scratch** — fast, large, temporary cluster storage for logdirs. On

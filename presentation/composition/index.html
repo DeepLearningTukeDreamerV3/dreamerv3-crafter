@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>DreamerV3 × Crafter</title>
+    <!--
+      HyperFrames slideshow. One scene per slide; the JSON island below
+      lists the slide order, speaker notes, fragment hold points and the
+      backup branch. Present it with: npx hyperframes present presentation/composition
+    -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; }
+      :root {
+        --paper: #f4f2ec;
+        --card: #fbfaf6;
+        --ink: #151714;
+        --ink2: #474a44;
+        --muted: #7a7d74;
+        --line: #d8d4c8;
+        --grass: #2f6b35;
+        --real: #2a6fc4;
+        --imag: #c9532a;
+        --warn: #a8231b;
+        --code: #171b1c;
+        --codeink: #ebe8df;
+        --codecom: #93a98e;
+        --sans: "Inter", sans-serif;
+        --mono: "JetBrains Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      body { font-family: var(--sans); color: var(--ink); }
+      .scene { visibility: hidden; position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      .slide { position: absolute; inset: 0; padding: 84px 120px 110px; display: flex; flex-direction: column; gap: 36px; }
+      .kicker { font: 700 30px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--grass); }
+      h1 { font: 900 92px/1.05 var(--sans); letter-spacing: -0.03em; max-width: 1600px; text-wrap: balance; }
+      h2 { font: 800 62px/1.12 var(--sans); letter-spacing: -0.02em; max-width: 1680px; text-wrap: balance; }
+      h2 code, h1 code { font-size: 0.9em; }
+      code { font-family: var(--mono); font-size: 0.88em; background: #e8e4d8; padding: 0 0.2em; border-radius: 6px; }
+      b { font-weight: 800; }
+      .c-real { color: var(--real); }
+      .c-imag { color: var(--imag); }
+      .warn { color: var(--warn); font-weight: 700; }
+      footer { position: absolute; left: 120px; right: 120px; bottom: 40px; display: flex; justify-content: space-between; font: 500 28px var(--sans); color: var(--muted); border-top: 2px solid var(--line); padding-top: 14px; }
+
+      /* title */
+      .title-wrap { margin-top: 140px; display: flex; flex-direction: column; gap: 48px; }
+      .statrow { display: flex; gap: 28px; }
+      .statrow div, .stats div { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 26px 34px; display: flex; flex-direction: column; gap: 6px; }
+      .statrow b, .stats b { font: 900 60px/1 var(--sans); color: var(--grass); }
+      .statrow span, .stats span { font: 500 32px var(--sans); color: var(--ink2); }
+
+      /* lists */
+      .bul { list-style: none; display: flex; flex-direction: column; gap: 22px; font: 400 40px/1.3 var(--sans); }
+      .bul li { padding-left: 40px; position: relative; }
+      .bul li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 16px; height: 16px; border-radius: 4px; background: var(--grass); }
+      .bul.big { font-size: 44px; gap: 30px; }
+      .tasks { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 56px; font: 400 40px/1.25 var(--sans); }
+      .tasks b { display: inline-block; width: 64px; height: 64px; line-height: 64px; text-align: center; border-radius: 14px; background: var(--grass); color: #fff; margin-right: 22px; font-size: 34px; }
+      .lead { font: 400 40px/1.35 var(--sans); color: var(--ink2); max-width: 1600px; }
+      .foot { font: 400 34px/1.35 var(--sans); color: var(--ink2); }
+
+      /* layout */
+      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+
+      /* tables */
+      table { border-collapse: collapse; width: 100%; font: 400 40px/1.25 var(--sans); }
+      th { text-align: left; font-weight: 700; font-size: 32px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 20px 14px 0; border-bottom: 3px solid var(--ink); }
+      td { padding: 14px 20px 14px 0; border-bottom: 2px solid var(--line); vertical-align: top; }
+      .t-terms td:first-child { font-weight: 700; white-space: nowrap; width: 30%; }
+      .t-loss td:first-child { white-space: nowrap; width: 22%; }
+      .t-loss td:nth-child(2) { width: 14%; }
+      .t-num td:not(:first-child), .t-num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+      .t-cmd td { font-size: 38px; }
+      .t-cmd td:first-child { white-space: nowrap; width: 52%; }
+
+      /* code */
+      .code { background: var(--code); color: var(--codeink); font: 400 34px/1.45 var(--mono); padding: 28px 36px; border-radius: 16px; white-space: pre; overflow: hidden; }
+      .code .cm { color: var(--codecom); }
+      .code.half { font-size: 32px; }
+
+      /* chronology */
+      .tl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+      .tl { list-style: none; border-left: 5px solid var(--line); display: flex; flex-direction: column; gap: 28px; padding-left: 36px; font: 400 38px/1.25 var(--sans); }
+      .tl.hot { border-left-color: var(--grass); }
+      .tl li { position: relative; }
+      .tl li::before { content: ""; position: absolute; left: -50px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 5px solid var(--muted); }
+      .tl.hot li::before { border-color: var(--grass); }
+      .tl time { display: block; font: 700 30px var(--mono); color: var(--grass); margin-bottom: 4px; }
+
+      /* idea loop, hops, stages, cards */
+      .loop, .hops { display: flex; align-items: stretch; gap: 22px; }
+      .node, .hop { flex: 1; border-radius: 18px; padding: 30px; background: var(--card); border: 3px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+      .node b, .hop b { font: 800 44px var(--sans); }
+      .node span, .hop span { font: 400 34px/1.3 var(--sans); color: var(--ink2); }
+      .node.real { border-color: var(--real); }
+      .node.real b { color: var(--real); }
+      .node.imag { border-color: var(--imag); }
+      .node.imag b { color: var(--imag); }
+      .hop.warnb { border-color: var(--warn); }
+      .arrow { align-self: center; font: 700 34px var(--sans); color: var(--muted); white-space: nowrap; }
+      .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+      .stages div { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 26px; font: 800 40px var(--sans); display: flex; flex-direction: column; gap: 10px; }
+      .stages b { color: var(--grass); font-size: 52px; }
+      .stages span { font: 400 30px/1.3 var(--sans); color: var(--ink2); }
+      .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+      .cards div { background: var(--card); border: 3px solid var(--line); border-radius: 18px; padding: 30px; display: flex; flex-direction: column; gap: 12px; }
+      .cards b { font: 800 42px var(--sans); color: var(--grass); }
+      .cards span { font: 400 36px/1.3 var(--sans); color: var(--ink2); }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+      .oom { background: var(--card); border: 3px solid var(--warn); border-radius: 18px; padding: 30px 34px; display: flex; flex-direction: column; gap: 18px; font: 400 38px/1.3 var(--sans); }
+
+      /* architecture diagram */
+      .arch { width: 1680px; height: 720px; }
+      .band-real { fill: #2a6fc414; stroke: var(--real); stroke-width: 3; }
+      .band-imag { fill: #c9532a14; stroke: var(--imag); stroke-width: 3; }
+      .band-t { font: 800 32px var(--sans); letter-spacing: 0.06em; }
+      text.c-real { fill: var(--real); }
+      text.c-imag { fill: var(--imag); }
+      .box rect { fill: var(--card); stroke: var(--ink2); stroke-width: 2.5; }
+      .box text { font: 700 36px var(--sans); fill: var(--ink); text-anchor: middle; }
+      .box text.s { font: 400 30px var(--sans); fill: var(--ink2); }
+      .ar { stroke: var(--ink2); stroke-width: 4; fill: none; marker-end: url(#ah); }
+      .sg { stroke: var(--warn); stroke-width: 9; fill: none; marker-end: url(#ahs); }
+      .sg-tag { fill: var(--warn); }
+      .sg-t { font: 800 34px var(--sans); fill: #fff; text-anchor: middle; }
+
+      /* media */
+      .vid { display: flex; flex-direction: column; gap: 14px; }
+      .vid video { width: 560px; height: 560px; border-radius: 14px; background: #000; }
+      figcaption { font: 400 28px/1.3 var(--sans); color: var(--muted); }
+      .vids { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+      .vids figure { display: flex; flex-direction: column; gap: 14px; }
+      .vids video { width: 396px; height: 396px; border-radius: 12px; background: #000; }
+      .vids figcaption { font: 800 40px var(--sans); color: var(--ink); text-align: center; }
+      .gif img { width: 100%; image-rendering: pixelated; border-radius: 12px; }
+      .fig.wide { width: 1680px; height: auto; background: #fcfcfb; border-radius: 14px; }
+      .legend { white-space: nowrap; display: flex; align-items: center; gap: 18px; font: 400 38px var(--sans); }
+      .legend b { margin-right: 26px; }
+      .legend em { font-style: normal; color: var(--muted); font-size: 30px; }
+      .dot { width: 26px; height: 26px; border-radius: 50%; display: inline-block; }
+      .dot.b { background: #2a78d6; }
+      .dot.o { background: #eb6834; }
+      .dot.g { background: #2b9a66; }
+
+      /* score bars */
+      .bars { display: flex; flex-direction: column; gap: 22px; }
+      .bar { display: grid; grid-template-columns: 380px 1fr 170px 160px; align-items: center; gap: 24px; font: 400 38px var(--sans); }
+      .bar i { display: block; height: 52px; border-radius: 0 10px 10px 0; background: #9db89f; }
+      .bar.top i { background: var(--grass); }
+      .bar b { text-align: right; font-variant-numeric: tabular-nums; }
+      .bar em { font-style: normal; color: var(--muted); font-size: 32px; }
+    </style>
+  </head>
+  <body>
+    <script type="application/hyperframes-slideshow+json">
+{
+  "slides": [
+    {
+      "sceneId": "title",
+      "notes": "Good morning. Our project was to train DreamerV3, a model-based reinforcement learning agent, on the game Crafter, and then to look inside its world model to understand how it learns. We trained nine runs on the PERUN cluster, each on one NVIDIA H200 GPU, for about 960 thousand game steps each. In the next twenty minutes we explain what the model is, how we ran it on the cluster, what it learned, and where it fails."
+    },
+    {
+      "sceneId": "goal",
+      "notes": "The assignment had eight tasks. We had to reproduce the official code, trace one batch through it, record the world-model losses, test whether the model can predict the future, explain how the policy learns in imagination, compare against simple baselines, change exactly one parameter, and analyse the failures. The score is only a check that training works. The real goal is to explain the mechanism, and every following slide answers one of these tasks."
+    },
+    {
+      "sceneId": "chronology",
+      "notes": "Here is how the project went. On the first of October we ran the debug configuration on a laptop, inside Docker. In mid-October we set up the repository with the official DreamerV3 code at a fixed commit, and on the 23rd we got access to the PERUN cluster. Our first test job in November ran into its time limit, because the official code ignores the duration flag. [Next] Once the fixed smoke test passed on the 23rd of November, things went fast: first results on the 24th, six runs to 500 thousand steps on the 25th, and nine runs towards one million. On the 26th all nine were killed by a memory limit just before one million steps, and we ran the final evaluations on those checkpoints.",
+      "fragments": [
+        13.5,
+        15.0
+      ]
+    },
+    {
+      "sceneId": "crafter",
+      "notes": "[Press play.] This is Crafter, played by a random agent. The agent sees one small 64 by 64 colour image per step and chooses one of 17 actions: move, interact, sleep, place or craft something. It gets plus one the first time it unlocks each of 22 achievements in an episode, and plus or minus 0.1 when its health changes. Achievements form chains: you need wood for a table, a table for a pickaxe, a pickaxe for stone, stone for a furnace. Miss one early step and everything after it is blocked. The Crafter score is the geometric mean of the 22 success rates, so it rewards doing many different things."
+    },
+    {
+      "sceneId": "idea",
+      "notes": "The idea of DreamerV3 fits on one line. The agent plays the real game and stores every step in a replay buffer. A world model learns from those real steps to predict what happens next. Then the actor, which chooses actions, and the critic, which estimates future reward, learn entirely inside the world model's imagination: short dreamed sequences of 15 steps. Real data trains the world model; imagination trains the actor and the critic. Keep that split in mind, it comes back on every slide."
+    },
+    {
+      "sceneId": "terms",
+      "notes": "Six words that are easy to mix up. The observation is the real image, and it exists only on the real side. The latent state is the model's compact summary: a deterministic memory of 8192 numbers and a stochastic part of 32 categories with 64 classes each, 10240 numbers in total. When the model computes it with the current image, it is called the posterior; without the image, the prior. The predicted next state is the prior one step ahead. The reward prediction is a number the reward head gives each latent state. An imagined rollout is a chain of 15 predicted states. And the action is one of the 17 moves."
+    },
+    {
+      "sceneId": "architecture",
+      "notes": "This is one training step, traced through the code. [First] The real half, in blue. We sample 16 sequences of 64 steps from the replay buffer. A convolutional encoder turns each image into a token, and the recurrent state-space model, the RSSM, combines that token with its memory to form the posterior latent state. Four heads read it: a decoder that rebuilds the image, a reward head, a continue head that predicts whether the episode goes on, and the critic. [Next] The imagined half, in orange. Every one of the 1024 posterior states becomes a starting point. From there the prior predicts the next state without any image, the actor picks an action, and this repeats 15 times. The rewards, continue flags and critic values of these dreamed states give the lambda-return that trains the actor and the critic. [Next] And here is the key line: a stop-gradient, in agent dot py line 196. Gradients from imagination never flow back into the world model.",
+      "fragments": [
+        37.5,
+        39.0,
+        40.0
+      ]
+    },
+    {
+      "sceneId": "losses",
+      "notes": "Each loss trains a specific part. On real data: the image loss rebuilds the frame and trains the encoder, the RSSM and the decoder. The reward and continue losses train their heads. The dynamics loss teaches the prior to predict the next state without seeing the image, and the representation loss keeps the posterior easy to predict. The two KL losses stop giving gradient below one nat, which is called free nats. In imagination, the policy loss trains only the actor and the value loss only the critic. All losses are summed and one optimizer takes the step. Over our main run the image loss fell from about 90 to about 3."
+    },
+    {
+      "sceneId": "real-vs-imag",
+      "notes": "This is the consequence of the split. The actor never sees a real reward, only the reward the model predicts. So we compared them in our logs. At 213 thousand steps the model imagined 1.6 times more reward per step than the agent really got: it was optimistic. At 495 thousand they matched. At 960 thousand imagination was optimistic again, by 1.2 times. Three things follow. If the reward head is wrong, the actor learns the wrong thing. Rewards more than 15 steps away reach the actor only through the critic's estimate. And a bad dream cannot damage the world model, it can only mislead the actor."
+    },
+    {
+      "sceneId": "setup",
+      "notes": "Our setup. We used the official DreamerV3 code at one fixed commit and never edited it; everything we changed is a command-line flag or one of our own scripts. We used the official Crafter configuration. One number matters for speed: a train ratio of 512, which means each real step is replayed about 512 times during training. The software lives in one Docker image with Python 3.11 and JAX, and on the cluster we run the same image converted for Apptainer. Each run used one H200 GPU."
+    },
+    {
+      "sceneId": "perun-access",
+      "notes": "Now how we actually used the cluster, step by step. PERUN only accepts connections from the TUKE network, so first we switch on the TUKE VPN. Then we connect with SSH. We put the address, user name and key in the SSH config file once, so the short command ssh perun is enough. We arrive on the login node. That machine is shared by every user, so on it we only edit files, use git, and talk to the job scheduler, SLURM. Anything that computes, Python, the container, even large file copies, runs as a job on a compute node with a GPU."
+    },
+    {
+      "sceneId": "perun-container",
+      "notes": "The cluster does not run Docker; it runs Apptainer, another container tool. So on the laptop we export our Docker image to a file and convert it to an Apptainer image, a single dot-sif file. We run the conversion inside Docker because Apptainer is not installed on the laptop. Then we copy the file to the cluster with rsync; the dash P flag lets the copy resume if the VPN drops. [Next] Every job then runs its command through apptainer exec. Dash dash nv gives the container the GPU. The two dash B options mount our code and the log folder inside the container. Because the code is mounted, not baked in, a code change only needs a git pull on the cluster, not a new image.",
+      "fragments": [
+        67.5,
+        69.0
+      ]
+    },
+    {
+      "sceneId": "perun-submit",
+      "notes": "To start a training run, on the login node we update the code with git pull and then call sbatch with our training script. sbatch does not run anything itself: it puts the job in the queue and prints a job number. We give a run ID, which follows our naming rule date, short name, seed, and we add a row for it in EXPERIMENTS dot md before submitting. The arguments are the seed and a short name; anything after them goes straight to DreamerV3. For the sensitivity experiment that is the one flag agent dot imag length 5, or 30. [Next] The top of the script asks SLURM for resources: the long GPU partition, one GPU, 8 CPU cores, 64 gigabytes of RAM and at most four days. Remember the 64 gigabytes. [Next] And at the bottom, the command it runs inside the container: the official main dot py, with a log folder named after the run, the crafter configuration and the seed.",
+      "fragments": [
+        73.5,
+        75.0,
+        76.0
+      ]
+    },
+    {
+      "sceneId": "perun-watch",
+      "notes": "While a run trains we watch it with a few commands. squeue lists our jobs: PD means it waits for a free GPU, R means it runs. tail shows the end of the job's output file, where DreamerV3 prints its progress. sacct tells us how a finished job ended, for example completed, cancelled or out of memory. scancel stops a job. And to resume, we submit exactly the same command with the same run ID: it points to the same log folder, DreamerV3 finds the last checkpoint, saved every 15 minutes, and continues. That is how our runs went from 213 thousand to 500 thousand to 960 thousand steps."
+    },
+    {
+      "sceneId": "perun-collect",
+      "notes": "Three more commands complete the cycle. A checkpoint is several gigabytes, so copying it is heavy work: we run the copy with srun as a short job on a CPU node, never on the login node. That is how we kept the early checkpoint at about 50 thousand steps as a baseline. L here is the run's log folder on the cluster's scratch storage. Evaluation and the open-loop prediction test are their own SLURM scripts, submitted with sbatch like training: evaluation plays 50 episodes on fixed worlds with seed 100. Finally, from the laptop, rsync brings back only the small log files, metrics, scores and config, into the runs folder of our repository. Checkpoints stay on the cluster; scratch deletes files 60 days after their last use."
+    },
+    {
+      "sceneId": "perun-script",
+      "notes": "In practice we did not type these commands by hand every time. Our script, scripts slash perun dot sh, runs them from the laptop over SSH. Each subcommand is exactly one of the commands you just saw: status is squeue and sacct, submit is git pull and sbatch, fetch is the rsync, and so on. It adds two safety rules: it checks every argument so no other command can reach the cluster, and it asks yes or no before anything that changes the cluster. We used an AI coding assistant to speed up the work; a guard in its settings blocked direct SSH, so it could reach PERUN only through this script, and every job submission needed our approval. Nothing depends on the script: the plain commands work by hand."
+    },
+    {
+      "sceneId": "staged",
+      "notes": "We followed the staged workflow from the assignment: a local test on the laptop, an interactive session on a cluster node, a short smoke test with the small debug configuration, and only then the long production runs. To be honest, we did not record the interactive stage. The short jobs paid off twice. The first smoke job ran into its 30-minute limit because the official code ignores the duration flag; we switched to a step limit. And our first open-loop test crashed only on the GPU, because JAX refuses an implicit copy from the GPU to the host; we made the copy explicit. Both bugs cost minutes, not days of GPU time."
+    },
+    {
+      "sceneId": "gpu",
+      "notes": "How the hardware behaved. The GPU was busy 84 to 89 percent of the time in every run, at about 16 game steps per second, roughly 9 hours per 500 thousand steps, about 150 GPU-hours in total. Because the GPU is the bottleneck, we ran seeds in parallel rather than trying to make one run faster. The one real failure was memory. The replay buffer keeps every step in the computer's RAM, about 6 gigabytes per 100 thousand steps. At 960 thousand it held 58 to 59 gigabytes, and saving a checkpoint on top went past the 64 gigabytes we had asked for, so SLURM killed all nine runs. A full million steps needs about 70; next time we would ask for 96. We kept the last complete checkpoints as our final agents."
+    },
+    {
+      "sceneId": "return",
+      "notes": "Now the results. These are the learning curves, each the mean of three seeds: blue is the default imagination horizon of 15, orange is 5, green is 30. From left: the episode return, the episode length, the critic's value loss and the image loss. The return climbs steadily for all three, and horizon 15 ends on top with 11.45. Notice that episode length grows much less than return: from 500 thousand to 950 thousand steps the return rises by half, but episodes get only about 4 percent longer. The agent improves by unlocking more per episode, not by surviving longer. The image loss drops in the first tens of thousands of steps and then stays flat."
+    },
+    {
+      "sceneId": "eval",
+      "notes": "The baselines. Every agent plays the same 50 worlds. A random agent scores 1.4 percent. The early checkpoint at about 50 thousand steps: 2.7. At 213 thousand: 4.3. At 495 thousand, over three seeds: 11.3. And the final agents at about 960 thousand: 23.0 percent, with a return of 11.56. Each stage beats the one before. One story here: at 495 thousand, one seed was stuck at 5.6 percent. It almost never made a wood pickaxe, so it could never mine stone, and everything after that stayed at zero. By 960 thousand it had caught up, and the three seeds are within 0.2 return of each other."
+    },
+    {
+      "sceneId": "gameplay",
+      "notes": "[Press play on each video.] Here is the same world, same starting point, played by four stages of the same agent. The random agent wanders. At 213 thousand steps it collects wood. At 495 thousand it builds a table and tools. At 960 thousand it mines stone and goes further down the chain. Watch for less than a minute, then move on."
+    },
+    {
+      "sceneId": "openloop",
+      "notes": "Can the model predict the future? This is the open-loop test. The model sees 32 real frames, the green border, then has to predict the next 32 from the actions alone, the red border. Top row is the real game, middle row the prediction, bottom row the error. The layout and the player stay; small things like trees and cows fade first. We compare with a trivial baseline that just repeats the last real frame. At 960 thousand steps the model beats that baseline only from step 7 to step 12, and the error more than doubles over 32 steps. At 213 thousand it won from step 7 to the end, partly because the later agent reaches night and caves, which are harder to predict."
+    },
+    {
+      "sceneId": "reward",
+      "notes": "The same test for rewards. For each 32-step window we ask: did the model predict an achievement, and did one really happen? At 213 thousand steps it got 6 hits and 9 false alarms: it saw rewards that were not there. By 960 thousand: 17 hits and only 3 false alarms. Over the same span the training return went from 4.33 to 11.45. Since the actor learns only from imagined rewards, better reward prediction means a better training signal. Two caveats: health losses, damage from zombies or hunger, are never foreseen, and this is a correlation over one seed, not a controlled experiment."
+    },
+    {
+      "sceneId": "horizon",
+      "notes": "Our sensitivity experiment changed one thing: how many steps the agent imagines, 5, the default 15, or 30. Same seeds, same budget, same evaluation worlds. The default ends best: return 11.56 and score 23 percent, and every horizon-15 seed beats every seed of the other two. Horizon 30 learns fastest early on, it leads until about 600 thousand steps, then falls behind. Horizon 5 learns quick rewards first but rarely builds a furnace, the longest chain. Our explanation, which we did not test directly: with 5 steps, rewards further away reach the actor only through the critic; with 30 steps, every extra imagined step adds model error, so the actor trains on less accurate futures."
+    },
+    {
+      "sceneId": "paper",
+      "notes": "How do we compare with the published result? Our random agent matches theirs, 1.4 against 1.6 percent, so our evaluation behaves like theirs. Our final return, 11.56, is within the paper's 11.7 plus or minus 1.9. Our score is higher, 23 against 14.5 percent. The most likely reason is the protocol: the benchmark averages success over all training episodes, including the early ones where the agent does almost nothing, while we evaluate the final agent only. We could not compute their protocol, because our training logs do not keep achievements per episode."
+    },
+    {
+      "sceneId": "errors",
+      "notes": "Where it fails, and where our tests stop. Crafter is partially observable: the agent only sees a small window around itself, so a zombie walking in from outside cannot be predicted; that likely explains part of the missed damage. Crafter is also random: zombies spawn at random, cows move at random, night adds noise. The model can only predict a distribution, so part of the open-loop error is randomness, not a mistake. Two limits of our tests: no death happened inside a test window, so the continue head was never really tested, and we never measured the latent states directly. A useful prediction does not need exact pixels: the image blurs, yet the agent reaches 18 to 23 percent, because it learns from predicted rewards and values, not from images."
+    },
+    {
+      "sceneId": "next-time",
+      "notes": "If we trained again, six changes. Ask for 96 gigabytes so the runs reach one million steps. Log achievements during training so we can compute the paper's exact score. Save checkpoints at fixed steps automatically; we are missing the 500 thousand checkpoint for horizon 30. Replay the same recorded episodes through every checkpoint, so the open-loop comparison is fair. Include deaths in the test windows to test the continue head. And run more seeds; the paper uses ten, we used three. Most of these are a single flag or a small script."
+    },
+    {
+      "sceneId": "applications",
+      "notes": "Our supervisor asked whether this is useful outside a toy game. The idea behind DreamerV3, learn a simulator and practise inside it, is useful wherever real experience is slow, expensive or dangerous. Four examples from the literature, not from our work. In robotics, the DayDreamer paper put Dreamer on real robots: a four-legged robot learned to walk in about one hour, directly in the real world, without a simulator. In games, DreamerV3 itself was the first algorithm to collect diamonds in Minecraft from scratch, without human demonstrations. A related line of work uses the world model as the game itself: Google's GameNGen runs DOOM inside a neural network, and DeepMind's Genie 3 generates worlds you can walk around in. And in self-driving, Wayve's GAIA-1 generates driving scenes so cars can be trained and tested on rare, dangerous situations."
+    },
+    {
+      "sceneId": "gta",
+      "notes": "The obvious question: could we use this for a game like GTA 6? Two different meanings. First, as a player. DreamerV3 handles images, so in principle yes, but compare the scale. Crafter gives a 64 by 64 top-down image and 17 buttons; a GTA-like game gives high-resolution 3D with a moving camera and continuous controls. Crafter has a built-in score; GTA has none, so someone has to design the reward. And the agent needs millions of steps with resets through a programming interface, which a commercial game does not provide. Our nine Crafter runs already took about 150 GPU-hours on H200s. Second, as the game engine itself, replacing the game with the world model: no. Our own open-loop test shows the prediction drifts after about ten steps, and a game needs to stay consistent for hours. Realistic game uses today are test bots, automated playtesting and smarter non-player characters, not replacing the engine."
+    },
+    {
+      "sceneId": "limits",
+      "notes": "Robotics is where this matters most, because every real trial costs time and wears out hardware. DreamerV3 reuses each real step about 512 times in training, which is why it needs few real trials. But our own measurements show the risks. The model predicts only a short time ahead: it beat the copy-the-last-frame baseline only from step 7 to step 12. Its reward predictions contain false alarms, between 3 and 9 per test in our runs, and the actor trusts them; on a robot that means acting on wrong beliefs, so real systems add safety limits. The model knows only the situations in its replay data, so something new can surprise it. What is out of view or random cannot be predicted, as on our errors slide. And compute: our nine small runs needed about 150 GPU-hours, and a robot must also run the model fast enough to react. So: useful, but as a component with safety checks, not on its own."
+    },
+    {
+      "sceneId": "conclusion",
+      "notes": "To conclude. DreamerV3 with its official configuration learned Crafter on our setup, from 1.4 percent for a random agent to 23 percent, with a return that matches the paper. We showed in the code and in the logs that real experience trains only the world model and imagination trains only the actor and critic. The world model predicts the next few steps well but rewards over long windows less reliably, and those errors go straight into the actor's training. Of the three horizons, the default 15 worked best. Thank you, we are happy to take questions. [The Likely questions button opens the backup slides.]",
+      "hotspots": [
+        {
+          "id": "questions",
+          "label": "Likely questions",
+          "target": "questions",
+          "region": {
+            "x": 76,
+            "y": 86,
+            "w": 20,
+            "h": 9
+          }
+        }
+      ]
+    }
+  ],
+  "slideSequences": [
+    {
+      "id": "questions",
+      "label": "Likely questions",
+      "slides": [
+        {
+          "sceneId": "q-prior",
+          "notes": "Both compute the stochastic part of the latent state from the recurrent memory. The posterior also gets the encoder's token of the current image, so it knows what is on screen. The prior does not, so it must predict. On real data we use the posterior; in imagination there is no image, so only the prior exists. The dynamics loss pulls the prior towards the posterior. When their KL distance is below one nat, the loss gives no gradient. Report sections 3.1 and 3.4."
+        },
+        {
+          "sceneId": "q-495k",
+          "notes": "The higher error at 495 thousand does not mean worse modelling. That agent lives longer, so its test windows reach night and caves. Crafter draws night darker and adds random noise, which no model can predict pixel by pixel. Each checkpoint was also tested on its own episodes, so the comparison is not fair; replaying the same episodes through all checkpoints is on our list. Report section 8.1."
+        },
+        {
+          "sceneId": "q-train-ratio",
+          "notes": "The train ratio says how many replayed steps the model trains on per real step collected. At 512 the agent learns a lot from little real experience, which is the point of model-based learning. The price is compute: the GPU does all the updates, so it is busy most of the time and limits speed, at about 16 real steps and about 8,200 trained steps per second. Report sections 4 and 5.3."
+        },
+        {
+          "sceneId": "q-960k",
+          "notes": "The replay buffer is configured for five million steps, more than the whole run, so it never drops anything and grows with the run, about 6 gigabytes per 100 thousand steps. At 960 thousand it held 58 to 59 gigabytes. Saving a checkpoint needs extra memory for a moment, which crossed the 64 gigabyte limit of the job, and SLURM killed it. The last complete checkpoint, at about 960 thousand steps, is the agent we evaluated. Report sections 5.3 and 8.5."
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <!-- Deck root: the runtime takes the first composition as the root, so this
+         empty one spans the whole deck and the slide scenes sit inside its window. -->
+    <div id="deck" data-composition-id="deck" data-start="0" data-duration="210" data-width="1920" data-height="1080"></div>
+
+    <!-- 1: Title -->
+    <div id="scene-title" class="scene" data-composition-id="title" data-start="0" data-duration="6" data-label="Title" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-title" class="slide">
+<div class="title-wrap">
+  <p class="kicker" data-at="0.3">TUKE · MSc deep learning group project · December 2026</p>
+  <h1 data-at="0.5">DreamerV3 learned Crafter, and we opened up its world model</h1>
+  <div class="statrow" data-at="0.9">
+    <div><b>9</b><span>training runs</span></div>
+    <div><b>~960k</b><span>env steps each</span></div>
+    <div><b>1 H200</b><span>GPU per run</span></div>
+    <div><b>~150</b><span>GPU-hours</span></div>
+  </div>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>1</span></footer>
+      </section>
+    </div>
+    <!-- 2: Goal -->
+    <div id="scene-goal" class="scene" data-composition-id="goal" data-start="6" data-duration="6" data-label="Goal" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-goal" class="slide">
+<p class="kicker" data-at="0.3">Goal</p>
+<h2 data-at="0.5">The goal was to understand imagination-based control, not to chase a score</h2>
+<ol class="tasks" data-at="0.9">
+  <li><b>1</b> Reproduce the official repository</li>
+  <li><b>2</b> Trace one batch through the code</li>
+  <li><b>3</b> Record the world-model losses</li>
+  <li><b>4</b> Test prediction and imagination</li>
+  <li><b>5</b> Explain training in imagination</li>
+  <li><b>6</b> Compare with random and early agents</li>
+  <li><b>7</b> Change one parameter: the horizon</li>
+  <li><b>8</b> Analyse errors and limits</li>
+</ol>
+        <footer><span>DreamerV3 × Crafter</span><span>2</span></footer>
+      </section>
+    </div>
+    <!-- 3: Chronology -->
+    <div id="scene-chronology" class="scene" data-composition-id="chronology" data-start="12" data-duration="6" data-label="Chronology" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-chronology" class="slide">
+<p class="kicker" data-at="0.3">Chronology</p>
+<h2 data-at="0.5">Seven weeks of setup, then four days of cluster runs</h2>
+<div class="tl2">
+  <ul class="tl" data-at="1.0">
+    <li><time>2026-10-01</time>First CPU debug run on a laptop, in Docker</li>
+    <li><time>2026-10-14</time>Repository: upstream <code>e3f0224</code>, git workflow</li>
+    <li><time>2026-10-23</time>Access to the PERUN cluster</li>
+    <li><time>2026-11-09</time>First smoke job hits its 30-minute limit</li>
+  </ul>
+  <ul class="tl hot" data-at="2.5">
+    <li><time>2026-11-23</time>Smoke test passes; first production run starts</li>
+    <li><time>2026-11-24</time>Evals at 213k, first open-loop test; 6 runs to 500k</li>
+    <li><time>2026-11-25</time>500k results; 9 runs launched towards 1M</li>
+    <li><time>2026-11-26</time>All 9 killed at 956k–979k; final evals at ~960k</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>3</span></footer>
+      </section>
+    </div>
+    <!-- 4: Crafter -->
+    <div id="scene-crafter" class="scene" data-composition-id="crafter" data-start="18" data-duration="6" data-label="Crafter" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-crafter" class="slide">
+<p class="kicker" data-at="0.3">The environment</p>
+<h2 data-at="0.5">Crafter is a 2D survival game with 22 achievements to unlock</h2>
+<div class="split">
+  <figure class="vid" data-at="0.9"><video id="v-crafter" class="clip" data-start="0" data-duration="6" data-track-index="2" muted controls playsinline preload="auto" src="assets/play-random.mp4"></video><figcaption>Random agent; the 64×64 frames are shown enlarged</figcaption></figure>
+  <ul class="bul" data-at="1.1">
+    <li>Observation: one <b>64×64</b> RGB frame</li>
+    <li><b>17</b> discrete actions: move, do, sleep, place, make</li>
+    <li><b>+1</b> the first time each achievement is unlocked, <b>±0.1</b> per health point</li>
+    <li>Long chains: wood → table → pickaxe → stone → furnace</li>
+    <li>Score: geometric mean of the 22 success rates</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>4</span></footer>
+      </section>
+    </div>
+    <!-- 5: World model idea -->
+    <div id="scene-idea" class="scene" data-composition-id="idea" data-start="24" data-duration="6" data-label="World model idea" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-idea" class="slide">
+<p class="kicker" data-at="0.3">The idea</p>
+<h2 data-at="0.5">DreamerV3 learns a simulator of the game, then trains its policy inside it</h2>
+<div class="loop" data-at="0.9">
+  <div class="node real"><b>Real play</b><span>the actor plays Crafter; every step goes to the replay buffer</span></div>
+  <div class="arrow">→</div>
+  <div class="node real"><b>World model</b><span>learns from replayed real frames</span></div>
+  <div class="arrow">→</div>
+  <div class="node imag"><b>Imagination</b><span>actor and critic learn from 15-step dreamed rollouts</span></div>
+</div>
+<p class="lead" data-at="1.2">Three networks learn together: the <b class="c-real">world model</b>, the <b class="c-imag">actor</b> (policy) and the <b class="c-imag">critic</b> (value).</p>
+        <footer><span>DreamerV3 × Crafter</span><span>5</span></footer>
+      </section>
+    </div>
+    <!-- 6: Six terms -->
+    <div id="scene-terms" class="scene" data-composition-id="terms" data-start="30" data-duration="6" data-label="Six terms" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-terms" class="slide">
+<p class="kicker" data-at="0.3">Vocabulary</p>
+<h2 data-at="0.5">Six things to keep apart</h2>
+<div data-at="0.9"><table class="t-terms"><thead><tr><th>Term</th><th>In our run</th></tr></thead><tbody><tr><td>Observation</td><td>one 64×64 RGB frame, real game only</td></tr><tr><td>Latent state</td><td><code>deter</code> 8192 + <code>stoch</code> 32×64 = feature of 10240 numbers</td></tr><tr><td>Predicted next state</td><td>the prior at t+1, from state and action, without the frame</td></tr><tr><td>Reward prediction</td><td>the reward head's number for one latent state</td></tr><tr><td>Imagined rollout</td><td>15 predicted states, chained with the actor's actions</td></tr><tr><td>Action</td><td>one of 17 discrete actions</td></tr></tbody></table></div>
+        <footer><span>DreamerV3 × Crafter</span><span>6</span></footer>
+      </section>
+    </div>
+    <!-- 7: Architecture -->
+    <div id="scene-architecture" class="scene" data-composition-id="architecture" data-start="36" data-duration="6" data-label="Architecture" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-architecture" class="slide">
+<p class="kicker" data-at="0.3">Task 2 · data flow</p>
+<h2 data-at="0.5">One training step has a real half and an imagined half</h2>
+<svg class="arch" viewBox="0 0 1680 720" role="img" aria-label="DreamerV3 data flow">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#474a44"/></marker>
+    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a8231b"/></marker>
+  </defs>
+  <g id="arch-real" data-at="1.0">
+    <rect x="4" y="4" width="1672" height="320" rx="18" class="band-real"/>
+    <text x="28" y="54" class="band-t c-real">REAL DATA · the world model learns</text>
+    <g class="box"><rect x="28" y="110" width="290" height="150" rx="12"/><text x="173" y="174">Crafter</text><text x="173" y="216" class="s">frame, reward</text></g>
+    <g class="box"><rect x="368" y="110" width="290" height="150" rx="12"/><text x="513" y="174">Replay</text><text x="513" y="216" class="s">16 × 64 steps</text></g>
+    <g class="box"><rect x="708" y="110" width="290" height="150" rx="12"/><text x="853" y="174">Encoder</text><text x="853" y="216" class="s">CNN → token</text></g>
+    <g class="box"><rect x="1048" y="110" width="290" height="150" rx="12"/><text x="1193" y="174">Posterior</text><text x="1193" y="216" class="s">RSSM, sees frame</text></g>
+    <g class="box"><rect x="1388" y="84" width="270" height="200" rx="12"/><text x="1523" y="134" class="s">decoder</text><text x="1523" y="176" class="s">reward</text><text x="1523" y="218" class="s">continue</text><text x="1523" y="260" class="s">critic</text></g>
+    <path d="M318 185 H362" class="ar"/><path d="M658 185 H702" class="ar"/><path d="M998 185 H1042" class="ar"/><path d="M1338 185 H1382" class="ar"/>
+  </g>
+  <g id="arch-imag" data-at="2.5">
+    <rect x="4" y="396" width="1672" height="320" rx="18" class="band-imag"/>
+    <text x="28" y="446" class="band-t c-imag">IMAGINATION · only actor and critic learn</text>
+    <g class="box"><rect x="1048" y="500" width="290" height="150" rx="12"/><text x="1193" y="564">1024 starts</text><text x="1193" y="606" class="s">all posteriors</text></g>
+    <g class="box"><rect x="708" y="500" width="290" height="150" rx="12"/><text x="853" y="564">Prior</text><text x="853" y="606" class="s">15 steps, no frame</text></g>
+    <g class="box"><rect x="368" y="500" width="290" height="150" rx="12"/><text x="513" y="564">Actor</text><text x="513" y="606" class="s">17 actions</text></g>
+    <g class="box"><rect x="28" y="500" width="290" height="150" rx="12"/><text x="173" y="564">λ-return</text><text x="173" y="606" class="s">actor, critic learn</text></g>
+    <path d="M1042 575 H1004" class="ar"/>
+    <path d="M702 550 H664" class="ar"/><path d="M664 600 H702" class="ar"/>
+    <path d="M362 575 H324" class="ar"/>
+  </g>
+  <g id="arch-sg" data-at="3.5">
+    <path d="M1193 262 V492" class="sg"/>
+    <rect x="1226" y="336" width="430" height="84" rx="10" class="sg-tag"/>
+    <text x="1441" y="390" class="sg-t">sg: real data stops here</text>
+  </g>
+</svg>
+        <footer><span>DreamerV3 × Crafter</span><span>7</span></footer>
+      </section>
+    </div>
+    <!-- 8: Losses -->
+    <div id="scene-losses" class="scene" data-composition-id="losses" data-start="42" data-duration="6" data-label="Losses" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-losses" class="slide">
+<p class="kicker" data-at="0.3">Task 3 · losses</p>
+<h2 data-at="0.5">Six losses train the model on real data; two train actor and critic in imagination</h2>
+<div data-at="0.9"><table class="t-loss"><thead><tr><th>Loss</th><th>Side</th><th>Trains</th></tr></thead><tbody><tr><td><code>image</code></td><td><span class="c-real">real</span></td><td>encoder, RSSM, decoder: rebuild the frame</td></tr><tr><td><code>rew</code> · <code>con</code></td><td><span class="c-real">real</span></td><td>reward and continue heads</td></tr><tr><td><code>dyn</code></td><td><span class="c-real">real</span></td><td>prior: predict the next state without the frame</td></tr><tr><td><code>rep</code></td><td><span class="c-real">real</span></td><td>posterior: stay predictable (scale 0.1)</td></tr><tr><td><code>repval</code></td><td><span class="c-real">real</span></td><td>critic on real replayed states</td></tr><tr><td><code>policy</code></td><td><span class="c-imag">imagined</span></td><td>actor only</td></tr><tr><td><code>value</code></td><td><span class="c-imag">imagined</span></td><td>critic only, against the λ-return</td></tr></tbody></table></div>
+        <footer><span>DreamerV3 × Crafter</span><span>8</span></footer>
+      </section>
+    </div>
+    <!-- 9: Real vs imagined -->
+    <div id="scene-real-vs-imag" class="scene" data-composition-id="real-vs-imag" data-start="48" data-duration="6" data-label="Real vs imagined" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-real-vs-imag" class="slide">
+<p class="kicker" data-at="0.3">Task 5 · imagination</p>
+<h2 data-at="0.5">The actor never sees a real reward; it learns only from imagined ones</h2>
+<div class="split">
+  <div data-at="0.9"><table class="t-num"><thead><tr><th>Reward per step</th><th>~213k</th><th>~495k</th><th>~960k</th></tr></thead><tbody><tr><td><span class="c-imag">imagined</span></td><td>0.035</td><td>0.047</td><td>0.059</td></tr><tr><td><span class="c-real">real</span></td><td>0.022</td><td>0.045</td><td>0.048</td></tr><tr><td>ratio</td><td>1.6×</td><td>1.0×</td><td>1.2×</td></tr></tbody></table></div>
+  <ul class="bul" data-at="1.2">
+    <li>A wrong reward head teaches the actor the wrong thing</li>
+    <li>Rewards beyond 15 steps reach the actor only through the critic</li>
+    <li>Bad imagination cannot damage the world model</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>9</span></footer>
+      </section>
+    </div>
+    <!-- 10: Setup -->
+    <div id="scene-setup" class="scene" data-composition-id="setup" data-start="54" data-duration="6" data-label="Setup" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-setup" class="slide">
+<p class="kicker" data-at="0.3">Task 1 · setup</p>
+<h2 data-at="0.5">We ran upstream DreamerV3 unchanged, with the official Crafter config</h2>
+<div data-at="0.9"><table class="t-terms"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Code</td><td><code>danijar/dreamerv3</code> commit <code>e3f0224</code>, no edits</td></tr><tr><td>Config</td><td><code>--configs crafter</code>: deter 8192, stoch 32×64, batch 16×64</td></tr><tr><td>Training</td><td><code>train_ratio 512</code>, <code>imag_length 15</code>, λ 0.95, γ ≈ 0.997</td></tr><tr><td>Software</td><td>Docker: Python 3.11, <code>jax[cuda]</code> 0.5.0 → Apptainer <code>.sif</code></td></tr><tr><td>Hardware</td><td>PERUN (TUKE): one NVIDIA H200 per run, SLURM</td></tr></tbody></table></div>
+        <footer><span>DreamerV3 × Crafter</span><span>10</span></footer>
+      </section>
+    </div>
+    <!-- 11: Reaching PERUN -->
+    <div id="scene-perun-access" class="scene" data-composition-id="perun-access" data-start="60" data-duration="6" data-label="Reaching PERUN" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-perun-access" class="slide">
+<p class="kicker" data-at="0.3">HPC · access</p>
+<h2 data-at="0.5">We reach PERUN through the TUKE VPN and one SSH alias</h2>
+<div class="hops" data-at="0.9">
+  <div class="hop"><b>Laptop</b><span>Docker, git, editor</span></div>
+  <div class="arrow">VPN + ssh →</div>
+  <div class="hop warnb"><b>Login node</b><span>git, sbatch, squeue, tail, rsync only</span></div>
+  <div class="arrow">SLURM →</div>
+  <div class="hop"><b>GPU node</b><span>H200, runs python in Apptainer</span></div>
+</div>
+<div class="split">
+<pre class="code" data-at="1.2"><span class="cm"># ~/.ssh/config on the laptop</span>
+Host perun
+    HostName login01.perun.tuke.sk
+    User &lt;perun-username&gt;
+    IdentityFile ~/.ssh/perun</pre>
+  <ul class="bul" data-at="1.4">
+    <li>Turn on the TUKE VPN (Pritunl) first</li>
+    <li>Then <code>ssh perun</code> works</li>
+    <li class="warn">Never python or apptainer on the login node</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>11</span></footer>
+      </section>
+    </div>
+    <!-- 12: Container -->
+    <div id="scene-perun-container" class="scene" data-composition-id="perun-container" data-start="66" data-duration="6" data-label="Container" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-perun-container" class="slide">
+<p class="kicker" data-at="0.3">HPC · container</p>
+<h2 data-at="0.5">The same Docker image runs on the cluster as one Apptainer file</h2>
+<pre class="code" data-at="0.9"><span class="cm"># laptop: convert the Docker image once</span>
+docker save dreamerv3:latest -o dreamerv3.tar
+docker run --rm --privileged -v ~/hpc-build:/work \
+  --entrypoint apptainer ghcr.io/apptainer/apptainer:1.3.6 \
+  build /work/dreamerv3.sif docker-archive:///work/dreamerv3.tar
+rsync -P dreamerv3.sif perun:~/</pre>
+<pre class="code" data-at="2.5"><span class="cm"># slurm/common.sh: how every job runs a command</span>
+apptainer exec --nv --no-home \
+  -B ~/dreamerv3-crafter:/app -B $LOGROOT:/logdir \
+  dreamerv3.sif sh /app/upstream/entrypoint.sh python ...</pre>
+        <footer><span>DreamerV3 × Crafter</span><span>12</span></footer>
+      </section>
+    </div>
+    <!-- 13: Submit a run -->
+    <div id="scene-perun-submit" class="scene" data-composition-id="perun-submit" data-start="72" data-duration="6" data-label="Submit a run" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-perun-submit" class="slide">
+<p class="kicker" data-at="0.3">HPC · launch</p>
+<h2 data-at="0.5">One sbatch command starts a training run</h2>
+<pre class="code" data-at="0.9"><span class="cm"># login node: get the code, then queue the job</span>
+cd ~/dreamerv3-crafter &amp;&amp; git pull
+RUN_ID=20261123-baseline-s0 sbatch slurm/02_train.sbatch 0 baseline
+RUN_ID=20261124-imag5-s0 sbatch slurm/02_train.sbatch 0 imag5 \
+  --agent.imag_length 5</pre>
+<div class="split">
+<pre class="code half" data-at="2.5"><span class="cm"># slurm/02_train.sbatch, header</span>
+#SBATCH --partition=gpu_long
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
+#SBATCH --time=4-00:00:00</pre>
+<pre class="code half" data-at="3.5"><span class="cm"># ... and the command it runs</span>
+python upstream/dreamerv3/main.py \
+  --logdir /logdir/$RUN_ID \
+  --configs crafter \
+  --seed $SEED [extra flags]</pre>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>13</span></footer>
+      </section>
+    </div>
+    <!-- 14: Watch and resume -->
+    <div id="scene-perun-watch" class="scene" data-composition-id="perun-watch" data-start="78" data-duration="6" data-label="Watch and resume" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-perun-watch" class="slide">
+<p class="kicker" data-at="0.3">HPC · watch</p>
+<h2 data-at="0.5">Watching, stopping and resuming are login-node commands</h2>
+<div data-at="0.9"><table class="t-cmd"><thead><tr><th>Command (login node)</th><th>What it does</th></tr></thead><tbody><tr><td><code>squeue -u $USER</code></td><td>my jobs: PD waits for a GPU, R runs</td></tr><tr><td><code>tail -n 30 slurm-dreamer-train-&lt;job&gt;.out</code></td><td>end of the training log</td></tr><tr><td><code>sacct -j &lt;job&gt; --format=JobID,State,Elapsed</code></td><td>final state of a finished job</td></tr><tr><td><code>scancel &lt;job&gt;</code></td><td>stop a job</td></tr><tr><td>same <code>sbatch</code>, same <code>RUN_ID</code></td><td>resume from the last <code>ckpt</code></td></tr></tbody></table></div>
+        <footer><span>DreamerV3 × Crafter</span><span>14</span></footer>
+      </section>
+    </div>
+    <!-- 15: Collect and evaluate -->
+    <div id="scene-perun-collect" class="scene" data-composition-id="perun-collect" data-start="84" data-duration="6" data-label="Collect and evaluate" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-perun-collect" class="slide">
+<p class="kicker" data-at="0.3">HPC · results</p>
+<h2 data-at="0.5">Only small logs come back to the laptop; checkpoints stay on the cluster</h2>
+<pre class="code" data-at="0.9"><span class="cm"># in a job (CPU): copy a checkpoint, it is GBs</span>
+srun -p cpu_short -A perun26012624 --qos=perun26012624 -t 00:20:00 \
+  cp -r $L/ckpt $L/ckpt_early_50000
+<span class="cm"># login node: evaluate or test the model, in GPU jobs</span>
+sbatch slurm/03_eval.sbatch &lt;eval-id&gt; &lt;run-id&gt; ckpt 50 100
+sbatch slurm/04_openloop.sbatch &lt;openloop-id&gt; &lt;run-id&gt; ckpt 10
+<span class="cm"># laptop: bring back the small logs</span>
+rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/</pre>
+        <footer><span>DreamerV3 × Crafter</span><span>15</span></footer>
+      </section>
+    </div>
+    <!-- 16: perun.sh -->
+    <div id="scene-perun-script" class="scene" data-composition-id="perun-script" data-start="90" data-duration="6" data-label="perun.sh" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-perun-script" class="slide">
+<p class="kicker" data-at="0.3">HPC · our helper</p>
+<h2 data-at="0.5"><code>scripts/perun.sh</code> only wraps these commands; it adds none</h2>
+<div class="split" style="grid-template-columns: 1.1fr 1fr">
+  <div data-at="0.9"><table class="t-cmd"><thead><tr><th>Subcommand</th><th>Runs over ssh</th></tr></thead><tbody><tr><td><code>status</code> · <code>log</code></td><td>squeue, sacct, tail</td></tr><tr><td><code>submit</code></td><td>git pull + sbatch</td></tr><tr><td><code>early-ckpt</code></td><td>srun cp -r ckpt</td></tr><tr><td><code>eval</code> · <code>openloop</code></td><td>sbatch 03 / 04</td></tr><tr><td><code>fetch</code></td><td>rsync of small logs</td></tr><tr><td><code>cancel</code></td><td>scancel</td></tr></tbody></table></div>
+  <ul class="bul" data-at="1.2">
+    <li>Checks every argument: no free-form command reaches the cluster</li>
+    <li>Asks y/N before anything that changes the cluster</li>
+    <li>The AI assistant could reach PERUN only through this script</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>16</span></footer>
+      </section>
+    </div>
+    <!-- 17: Staged workflow -->
+    <div id="scene-staged" class="scene" data-composition-id="staged" data-start="96" data-duration="6" data-label="Staged workflow" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-staged" class="slide">
+<p class="kicker" data-at="0.3">HPC · workflow</p>
+<h2 data-at="0.5">Short test jobs caught both GPU-only bugs before the long runs</h2>
+<div class="stages" data-at="0.9">
+  <div><b>1</b>Local test<span>Docker, CPU debug run</span></div>
+  <div><b>2</b>Interactive<span><code>srun --pty</code>, not recorded</span></div>
+  <div><b>3</b>Smoke test<span>debug config, 100k in ~11 min</span></div>
+  <div><b>4</b>Production<span><code>crafter</code> config, 1 H200</span></div>
+</div>
+<ul class="bul" data-at="1.2">
+  <li>Job 148884: upstream ignores <code>--run.duration</code>, so it hit its 30-minute limit → <code>--run.steps</code></li>
+  <li>Job 172547: the JAX transfer guard crashed open loop on GPU only → explicit <code>jax.device_get</code></li>
+</ul>
+        <footer><span>DreamerV3 × Crafter</span><span>17</span></footer>
+      </section>
+    </div>
+    <!-- 18: GPU and memory -->
+    <div id="scene-gpu" class="scene" data-composition-id="gpu" data-start="102" data-duration="6" data-label="GPU and memory" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-gpu" class="slide">
+<p class="kicker" data-at="0.3">HPC · resources</p>
+<h2 data-at="0.5">The GPU set the speed; host RAM ended every run at ~960k</h2>
+<div class="split">
+  <div class="stats" data-at="0.9">
+    <div><b>84–89 %</b><span>GPU busy</span></div>
+    <div><b>~16</b><span>env steps per second</span></div>
+    <div><b>~9 h</b><span>per 500k steps</span></div>
+    <div><b>~150</b><span>GPU-hours in total</span></div>
+  </div>
+  <div class="oom" data-at="1.2">
+    <p>Replay buffer keeps every step in RAM: <b>~6 GB per 100k steps</b></p>
+    <p><b>58–59 GB</b> at ~960k + a checkpoint save &gt; <code>--mem=64G</code></p>
+    <p class="warn">SLURM killed all 9 runs at 956k–979k</p>
+    <p>A full 1M run needs ~70 GB: <code>--mem=96G</code> next time</p>
+  </div>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>18</span></footer>
+      </section>
+    </div>
+    <!-- 19: Return curves -->
+    <div id="scene-return" class="scene" data-composition-id="return" data-start="108" data-duration="6" data-label="Return curves" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-return" class="slide">
+<p class="kicker" data-at="0.3">Task 3 · learning curves</p>
+<h2 data-at="0.5">Return climbs for all three horizons; horizon 15 ends on top</h2>
+<img class="fig wide" data-at="0.9" src="assets/horizons.svg" alt="Return, episode length, value loss and image loss, mean of 3 seeds">
+<div class="legend" data-at="1.2"><span class="dot b"></span>horizon 15 <b>11.45</b><span class="dot o"></span>horizon 5 <b>10.03</b><span class="dot g"></span>horizon 30 <b>11.09</b><em>return at 950k, 3 seeds</em></div>
+        <footer><span>DreamerV3 × Crafter</span><span>19</span></footer>
+      </section>
+    </div>
+    <!-- 20: Evaluation -->
+    <div id="scene-eval" class="scene" data-composition-id="eval" data-start="114" data-duration="6" data-label="Evaluation" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-eval" class="slide">
+<p class="kicker" data-at="0.3">Task 6 · baselines</p>
+<h2 data-at="0.5">Each training stage beats the one before: from 1.4 % to 23.0 %</h2>
+<div class="bars" data-at="0.9">
+  <div class="bar"><span>Random agent</span><i style="width:6.1%"></i><b>1.4 %</b><em>return 1.52</em></div>
+  <div class="bar"><span>Early, ~50k</span><i style="width:11.7%"></i><b>2.7 %</b><em>2.64</em></div>
+  <div class="bar"><span>~213k, seed 0</span><i style="width:18.7%"></i><b>4.3 %</b><em>4.44</em></div>
+  <div class="bar"><span>~495k, 3 seeds</span><i style="width:49.1%"></i><b>11.3 %</b><em>7.82</em></div>
+  <div class="bar top"><span>~960k, 3 seeds</span><i style="width:100%"></i><b>23.0 %</b><em>11.56</em></div>
+</div>
+<p class="foot" data-at="1.2">Crafter score on the same 50 worlds (seed 100), eval mode. At ~495k one seed was stuck at 5.6 %; by ~960k it caught up.</p>
+        <footer><span>DreamerV3 × Crafter</span><span>20</span></footer>
+      </section>
+    </div>
+    <!-- 21: Gameplay -->
+    <div id="scene-gameplay" class="scene" data-composition-id="gameplay" data-start="120" data-duration="6" data-label="Gameplay" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-gameplay" class="slide">
+<p class="kicker" data-at="0.3">Task 6 · behaviour</p>
+<h2 data-at="0.5">Same world, four stages: the trained agent builds, mines and fights</h2>
+<div class="vids" data-at="0.9">
+  <figure><video id="v-rand" class="clip" data-start="0" data-duration="6" data-track-index="2" muted controls playsinline preload="auto" src="assets/play-random.mp4"></video><figcaption>Random</figcaption></figure>
+  <figure><video id="v-213" class="clip" data-start="0" data-duration="6" data-track-index="3" muted controls playsinline preload="auto" src="assets/play-213k.mp4"></video><figcaption>~213k</figcaption></figure>
+  <figure><video id="v-500" class="clip" data-start="0" data-duration="6" data-track-index="4" muted controls playsinline preload="auto" src="assets/play-500k.mp4"></video><figcaption>~495k</figcaption></figure>
+  <figure><video id="v-960" class="clip" data-start="0" data-duration="6" data-track-index="5" muted controls playsinline preload="auto" src="assets/play-960k.mp4"></video><figcaption>~960k</figcaption></figure>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>21</span></footer>
+      </section>
+    </div>
+    <!-- 22: Open loop -->
+    <div id="scene-openloop" class="scene" data-composition-id="openloop" data-start="126" data-duration="6" data-label="Open loop" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-openloop" class="slide">
+<p class="kicker" data-at="0.3">Task 4 · prediction</p>
+<h2 data-at="0.5">The model beats “copy the last frame” only from step 7 to 12, then drifts</h2>
+<div class="split">
+  <figure class="gif" data-at="0.9"><img src="assets/openloop-960k.gif" alt="Open-loop prediction at ~960k"><figcaption>Rows: real · predicted · error. Green border: the model sees the frame; red: open loop</figcaption></figure>
+  <div data-at="1.2"><table class="t-num"><thead><tr><th>Steps ahead</th><th>1</th><th>8</th><th>16</th><th>32</th></tr></thead><tbody><tr><td>World model</td><td>0.018</td><td>0.027</td><td>0.034</td><td>0.042</td></tr><tr><td>Copy last frame</td><td>0.007</td><td>0.028</td><td>0.032</td><td>0.038</td></tr></tbody></table><p class="foot">Pixel error (MSE) at ~960k. 32 real frames, then 32 predicted from the actions alone.</p></div>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>22</span></footer>
+      </section>
+    </div>
+    <!-- 23: Reward prediction -->
+    <div id="scene-reward" class="scene" data-composition-id="reward" data-start="132" data-duration="6" data-label="Reward prediction" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-reward" class="slide">
+<p class="kicker" data-at="0.3">Task 4–5 · rewards</p>
+<h2 data-at="0.5">Reward prediction improved most, and the return followed</h2>
+<div class="split">
+  <div data-at="0.9"><table class="t-num"><thead><tr><th>Checkpoint</th><th>Hit</th><th>False alarm</th><th>Missed</th></tr></thead><tbody><tr><td>~213k</td><td>6</td><td>9</td><td>4</td></tr><tr><td>~495k</td><td>6</td><td>6</td><td>7</td></tr><tr><td>~960k</td><td><b>17</b></td><td><b>3</b></td><td>7</td></tr></tbody></table></div>
+  <ul class="bul" data-at="1.2">
+    <li>Return over the same span: <b>4.33 → 11.45</b></li>
+    <li>Health losses are never foreseen</li>
+    <li>A correlation over one seed, not a controlled test</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>23</span></footer>
+      </section>
+    </div>
+    <!-- 24: Horizon sensitivity -->
+    <div id="scene-horizon" class="scene" data-composition-id="horizon" data-start="138" data-duration="6" data-label="Horizon sensitivity" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-horizon" class="slide">
+<p class="kicker" data-at="0.3">Task 7 · sensitivity</p>
+<h2 data-at="0.5">Horizon 15 ends best; 30 learns fastest early; 5 falls behind on long chains</h2>
+<div data-at="0.9"><table class="t-num"><thead><tr><th>Eval at ~960k</th><th>Horizon 15</th><th>Horizon 5</th><th>Horizon 30</th></tr></thead><tbody><tr><td>Return</td><td><b>11.56 ± 0.11</b></td><td>10.03 ± 0.76</td><td>10.84 ± 0.42</td></tr><tr><td>Crafter score</td><td><b>23.0 %</b></td><td>18.2 %</td><td>20.1 %</td></tr><tr><td>Place furnace</td><td>70 %</td><td>43 %</td><td>74 %</td></tr><tr><td>Stone pickaxe</td><td>51 %</td><td>20 %</td><td>37 %</td></tr></tbody></table></div>
+<p class="foot" data-at="1.2">One flag changed: <code>--agent.imag_length 5</code> or <code>30</code>. Same seeds, budget and evaluation worlds.</p>
+        <footer><span>DreamerV3 × Crafter</span><span>24</span></footer>
+      </section>
+    </div>
+    <!-- 25: Paper comparison -->
+    <div id="scene-paper" class="scene" data-composition-id="paper" data-start="144" data-duration="6" data-label="Paper comparison" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-paper" class="slide">
+<p class="kicker" data-at="0.3">Comparison</p>
+<h2 data-at="0.5">Our return matches the paper; our score is higher because we score only the final agent</h2>
+<div data-at="0.9"><table class="t-num"><thead><tr><th></th><th>Steps</th><th>Seeds</th><th>Score</th><th>Return</th></tr></thead><tbody><tr><td>Paper, DreamerV3</td><td>1M</td><td>10</td><td>14.5 %</td><td>11.7 ± 1.9</td></tr><tr><td><b>Ours</b></td><td>~960k</td><td>3</td><td><b>23.0 %</b></td><td><b>11.56 ± 0.11</b></td></tr><tr><td>Paper, random</td><td>–</td><td>10</td><td>1.6 %</td><td>2.1</td></tr><tr><td>Ours, random</td><td>–</td><td>50 ep.</td><td>1.4 %</td><td>1.52</td></tr></tbody></table></div>
+        <footer><span>DreamerV3 × Crafter</span><span>25</span></footer>
+      </section>
+    </div>
+    <!-- 26: Errors and limits -->
+    <div id="scene-errors" class="scene" data-composition-id="errors" data-start="150" data-duration="6" data-label="Errors and limits" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-errors" class="slide">
+<p class="kicker" data-at="0.3">Task 8 · errors</p>
+<h2 data-at="0.5">No world model can predict what is off-screen or what is random</h2>
+<div class="cards" data-at="0.9">
+  <div><b>Partial observability</b><span>the agent sees a 9×7-tile window: a zombie from outside cannot be foreseen</span></div>
+  <div><b>Stochasticity</b><span>random spawns, cow moves, night noise: one sampled future is compared with one real one</span></div>
+  <div><b>Untested</b><span>no death inside an open-loop window, so the continue head was never tested</span></div>
+  <div><b>Not measured</b><span>distance between prior and posterior; open loop on one seed only</span></div>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>26</span></footer>
+      </section>
+    </div>
+    <!-- 27: What we would change -->
+    <div id="scene-next-time" class="scene" data-composition-id="next-time" data-start="156" data-duration="6" data-label="What we would change" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-next-time" class="slide">
+<p class="kicker" data-at="0.3">Lessons</p>
+<h2 data-at="0.5">What we would change if we trained again</h2>
+<div data-at="0.9"><table class="t-terms"><thead><tr><th>Change</th><th>Effect</th></tr></thead><tbody><tr><td><code>--mem=96G</code></td><td>full 1M steps instead of the kill at ~960k</td></tr><tr><td>log achievements during training</td><td>the paper's exact score protocol</td></tr><tr><td>checkpoints at fixed steps</td><td>no missing horizon 30 checkpoint at 500k</td></tr><tr><td>same episodes in every open-loop test</td><td>a fair 213k / 495k / 960k comparison</td></tr><tr><td>windows that include deaths</td><td>a real test of the continue head</td></tr><tr><td>more seeds (paper: 10)</td><td>tighter error bars, above all for horizon 5</td></tr></tbody></table></div>
+        <footer><span>DreamerV3 × Crafter</span><span>27</span></footer>
+      </section>
+    </div>
+    <!-- 28: Real-world use -->
+    <div id="scene-applications" class="scene" data-composition-id="applications" data-start="162" data-duration="6" data-label="Real-world use" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-applications" class="slide">
+<p class="kicker" data-at="0.3">Applications</p>
+<h2 data-at="0.5">World models pay off where real experience is slow, expensive or dangerous</h2>
+<div class="cards" data-at="0.9">
+  <div><b>Robotics</b><span>DayDreamer (Wu et al., 2022): Dreamer on real robots; a quadruped learned to walk in about 1 hour, without a simulator</span></div>
+  <div><b>Game agents</b><span>DreamerV3 collected diamonds in Minecraft from scratch, without human data (Hafner et al., Nature 2025)</span></div>
+  <div><b>Neural game engines</b><span>GameNGen (Google, 2024) runs DOOM inside a neural network; Genie 3 (DeepMind, 2025) generates playable worlds</span></div>
+  <div><b>Driving</b><span>GAIA-1 (Wayve, 2023) generates driving scenes to train and test cars on rare situations</span></div>
+</div>
+<p class="foot" data-at="1.2">Literature examples, not our results. Common idea: learn the simulator, then practise inside it.</p>
+        <footer><span>DreamerV3 × Crafter</span><span>28</span></footer>
+      </section>
+    </div>
+    <!-- 29: Could it play GTA 6? -->
+    <div id="scene-gta" class="scene" data-composition-id="gta" data-start="168" data-duration="6" data-label="Could it play GTA 6?" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-gta" class="slide">
+<p class="kicker" data-at="0.3">Applications · games</p>
+<h2 data-at="0.5">Could DreamerV3 play GTA 6? Not on our setup; the gap is in scale</h2>
+<div data-at="0.9"><table class="t-terms"><thead><tr><th></th><th>Crafter (ours)</th><th>A GTA-like game</th></tr></thead><tbody><tr><td>Observation</td><td>64×64 pixels, 2D, top-down</td><td>high-resolution 3D, moving camera</td></tr><tr><td>Actions</td><td>17 discrete</td><td>continuous steering, camera, many buttons</td></tr><tr><td>World</td><td>small map, few objects</td><td>a city, crowds, traffic, physics</td></tr><tr><td>Reward</td><td>built in: 22 achievements</td><td>none: someone must design it</td></tr></tbody></table></div>
+<p class="foot" data-at="1.2">As a player: possible in principle, with far more model, data and compute. As the game engine: no; our model drifts after ~10 predicted steps.</p>
+        <footer><span>DreamerV3 × Crafter</span><span>29</span></footer>
+      </section>
+    </div>
+    <!-- 30: Robotics and limits -->
+    <div id="scene-limits" class="scene" data-composition-id="limits" data-start="174" data-duration="6" data-label="Robotics and limits" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-limits" class="slide">
+<p class="kicker" data-at="0.3">Applications · limits</p>
+<h2 data-at="0.5">For robots, the same weaknesses we measured become safety problems</h2>
+<div class="split">
+  <ul class="bul" data-at="0.9">
+    <li><b>Why it helps:</b> each real step is reused ~512 times, so fewer real trials and less wear</li>
+    <li><b>Short horizon:</b> our model beat the copy baseline only from step 7 to 12</li>
+    <li><b>Wrong rewards:</b> 3 to 9 false alarms per test; the actor trusts them</li>
+  </ul>
+  <ul class="bul" data-at="1.2">
+    <li><b>Unseen situations:</b> the model knows only what is in its replay data</li>
+    <li><b>Hidden and random events:</b> things out of view cannot be predicted</li>
+    <li><b>Cost:</b> ~150 GPU-hours for our 9 small runs; a robot also needs fast inference</li>
+  </ul>
+</div>
+        <footer><span>DreamerV3 × Crafter</span><span>30</span></footer>
+      </section>
+    </div>
+    <!-- 31: Conclusions -->
+    <div id="scene-conclusion" class="scene" data-composition-id="conclusion" data-start="180" data-duration="6" data-label="Conclusions" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-conclusion" class="slide">
+<p class="kicker" data-at="0.3">Conclusions</p>
+<h2 data-at="0.5">DreamerV3 learned Crafter on our setup, and we can show how</h2>
+<ul class="bul big" data-at="0.9">
+  <li>1.4 % → <b>23.0 %</b>; return 11.56, within the paper's 11.7 ± 1.9</li>
+  <li>Real data trains the world model, imagination trains actor and critic: split at <code>agent.py:196</code></li>
+  <li>Good for a few steps; reward over long windows is the weak point</li>
+  <li>The default horizon 15 beat 5 and 30</li>
+</ul>
+        <footer><span>DreamerV3 × Crafter</span><span>31</span></footer>
+      </section>
+    </div>
+    <!-- Q: Q: prior vs posterior -->
+    <div id="scene-q-prior" class="scene" data-composition-id="q-prior" data-start="186" data-duration="6" data-label="Q: prior vs posterior" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-q-prior" class="slide">
+<p class="kicker">Backup</p>
+<h2>The posterior sees the frame; the prior has to guess it</h2>
+<ul class="bul big">
+  <li><b>Posterior</b>: <code>deter</code> + encoder token → <code>stoch</code>. Used on real data</li>
+  <li><b>Prior</b>: <code>deter</code> only → <code>stoch</code>. Used in imagination</li>
+  <li>The <code>dyn</code> loss trains the prior to match the posterior; below 1 nat, no gradient</li>
+</ul>
+        <footer><span>DreamerV3 × Crafter</span><span>Q</span></footer>
+      </section>
+    </div>
+    <!-- Q: Q: 495k open-loop error -->
+    <div id="scene-q-495k" class="scene" data-composition-id="q-495k" data-start="192" data-duration="6" data-label="Q: 495k open-loop error" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-q-495k" class="slide">
+<p class="kicker">Backup</p>
+<h2>The 495k open-loop error is higher because its agent reaches night and caves</h2>
+<ul class="bul big">
+  <li>Error at 32 steps: 0.032 (213k), 0.048 (495k), 0.042 (960k)</li>
+  <li>The 495k agent survives longer, so its windows include night</li>
+  <li>Night adds random noise that no model can predict pixel by pixel</li>
+  <li>Each checkpoint saw different episodes: not a fair comparison</li>
+</ul>
+        <footer><span>DreamerV3 × Crafter</span><span>Q</span></footer>
+      </section>
+    </div>
+    <!-- Q: Q: train_ratio -->
+    <div id="scene-q-train-ratio" class="scene" data-composition-id="q-train-ratio" data-start="198" data-duration="6" data-label="Q: train_ratio" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-q-train-ratio" class="slide">
+<p class="kicker">Backup</p>
+<h2><code>train_ratio 512</code>: each real step is replayed about 512 times</h2>
+<ul class="bul big">
+  <li>Few real steps, many updates: sample-efficient</li>
+  <li>The GPU does the updates, so it is the bottleneck (84–89 % busy)</li>
+  <li>~16 real env steps per second, ~8,200 trained steps per second</li>
+</ul>
+        <footer><span>DreamerV3 × Crafter</span><span>Q</span></footer>
+      </section>
+    </div>
+    <!-- Q: Q: why ~960k -->
+    <div id="scene-q-960k" class="scene" data-composition-id="q-960k" data-start="204" data-duration="6" data-label="Q: why ~960k" data-width="1920" data-height="1080" data-track-kind="graphics">
+      <section id="slide-q-960k" class="slide">
+<p class="kicker">Backup</p>
+<h2>All runs stopped at ~960k because a checkpoint save went over 64 GB of RAM</h2>
+<ul class="bul big">
+  <li><code>replay.size</code> 5e6 keeps every step in host RAM</li>
+  <li>~6 GB per 100k steps → 58–59 GB at ~960k</li>
+  <li>The last complete <code>ckpt</code> (~960k) is our final agent</li>
+</ul>
+        <footer><span>DreamerV3 × Crafter</span><span>Q</span></footer>
+      </section>
+    </div>
+
+    <script>
+      // One seekable "root" timeline drives the whole deck. Each scene is
+      // visible only between its data-start and data-start + data-duration,
+      // and every element with data-at fades in at (slide start + data-at)
+      // seconds, finishing exactly then, so a fragment hold point shows it.
+      window.__timelines = window.__timelines || {};
+      const root = gsap.timeline({ paused: true });
+      let end = 0;
+      document.querySelectorAll("[data-composition-id]").forEach((scene) => {
+        const start = Number(scene.dataset.start);
+        const stop = start + Number(scene.dataset.duration);
+        end = Math.max(end, stop);
+        root.set(scene, { autoAlpha: 0, pointerEvents: "none" }, 0);
+        root.set(scene, { autoAlpha: 1, pointerEvents: "auto" }, start);
+        root.set(scene, { autoAlpha: 0, pointerEvents: "none" }, stop);
+        scene.querySelectorAll("[data-at]").forEach((el) => {
+          const at = Math.max(start + 0.5, start + Number(el.dataset.at));
+          root.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, at - 0.5);
+        });
+      });
+      root.set({}, {}, end);
+      window.__timelines.deck = root;
+      root.seek(0);
+    </script>
+  </body>
+</html>
