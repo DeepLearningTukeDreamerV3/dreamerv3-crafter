@@ -46,9 +46,9 @@ You collect wood, which lets you place a table. At the table you make a wood pic
 
 The wood pickaxe, in the middle, is a bottleneck. At 495 thousand steps one of our seeds was stuck at 5.6 percent because it almost never made one, so everything after it stayed at zero. Keep this chain in mind for the results.
 
-## 5. World model idea (~45 s)
+## 5. World model idea (~60 s)
 
-DreamerV3 in one sentence: learn a simulator of the game, then practise inside it.
+DreamerV3 in one sentence: the world model learns to answer "if I press this button now, what will I see next and how many points will I get?", and the actor learns which buttons to press by asking it that question instead of playing the real game.
 
 The agent plays the real game and keeps every step in memory. The world model learns from those real steps to predict what comes next.
 
@@ -348,11 +348,11 @@ And more seeds. The DreamerV3 paper used ten, we used three.
 
 Most of these are one flag or a small script.
 
-## 33. Real-world use (~45 s)
+## 33. Real-world use (~50 s)
 
 Our supervisor asked if this is useful outside a toy game.
 
-The idea, learn a simulator and practise in it, helps wherever real experience is slow, expensive or dangerous. These examples are other people's work, not ours.
+The idea, learn to predict what an action does and train on those predictions instead of real tries, helps wherever real experience is slow, expensive or dangerous. These examples are other people's work, not ours.
 
 Robotics: DayDreamer put Dreamer on real robots. A four-legged robot learned to walk in about an hour, in the real world, no simulator.
 
