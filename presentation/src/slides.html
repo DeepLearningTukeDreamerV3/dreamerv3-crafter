@@ -98,17 +98,17 @@ The wood pickaxe, in the middle, is a bottleneck. At 495 thousand steps one of o
 
 <!-- SLIDE idea | World model idea |  | main -->
 <p class="kicker" data-at="0.3">The idea</p>
-<h2 data-at="0.5">DreamerV3 learns a simulator of the game, then trains its policy inside it</h2>
+<h2 data-at="0.5">The world model predicts what a button press does; the actor learns from those predictions</h2>
 <div class="loop" data-at="0.9">
   <div class="node real"><b>Real play</b><span>the actor plays Crafter; every step goes to the replay buffer</span></div>
   <div class="arrow">→</div>
-  <div class="node real"><b>World model</b><span>learns from replayed real frames</span></div>
+  <div class="node real"><b>World model</b><span>learns from real steps: state + button gives next state, points, game over or not</span></div>
   <div class="arrow">→</div>
   <div class="node imag"><b>Imagination</b><span>actor and critic learn from 15-step dreamed rollouts</span></div>
 </div>
 <p class="lead" data-at="1.2">Three networks learn together: the <b class="c-real">world model</b>, the <b class="c-imag">actor</b> (policy) and the <b class="c-imag">critic</b> (value).</p>
 <!-- NOTES -->
-DreamerV3 in one sentence: learn a simulator of the game, then practise inside it.
+DreamerV3 in one sentence: the world model learns to answer "if I press this button now, what will I see next and how many points will I get?", and the actor learns which buttons to press by asking it that question instead of playing the real game.
 
 The agent plays the real game and keeps every step in memory. The world model learns from those real steps to predict what comes next.
 
@@ -807,11 +807,11 @@ Most of these are one flag or a small script.
   <div><b>Neural game engines</b><span>GameNGen (Google, 2024) runs DOOM inside a neural network; Genie 3 (DeepMind, 2025) generates playable worlds</span></div>
   <div><b>Driving</b><span>GAIA-1 (Wayve, 2023) generates driving scenes to train and test cars on rare situations</span></div>
 </div>
-<p class="foot" data-at="1.2">Literature examples, not our results. Common idea: learn the simulator, then practise inside it.</p>
+<p class="foot" data-at="1.2">Literature examples, not our results. Common idea: learn to predict what an action does, then train on those predictions.</p>
 <!-- NOTES -->
 Our supervisor asked if this is useful outside a toy game.
 
-The idea, learn a simulator and practise in it, helps wherever real experience is slow, expensive or dangerous. These examples are other people's work, not ours.
+The idea, learn to predict what an action does and train on those predictions instead of real tries, helps wherever real experience is slow, expensive or dangerous. These examples are other people's work, not ours.
 
 Robotics: DayDreamer put Dreamer on real robots. A four-legged robot learned to walk in about an hour, in the real world, no simulator.
 

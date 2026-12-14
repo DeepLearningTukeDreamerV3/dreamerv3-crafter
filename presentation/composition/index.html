@@ -215,7 +215,7 @@
     },
     {
       "sceneId": "idea",
-      "notes": "DreamerV3 in one sentence: learn a simulator of the game, then practise inside it.\n\nThe agent plays the real game and keeps every step in memory. The world model learns from those real steps to predict what comes next.\n\nTwo more networks do the playing. The actor decides which button to press. The critic estimates how many points the agent can still expect to get from here. Neither of them learns from the real game directly. They learn from short 15-step dreams made by the world model.\n\nRemember that split: real play trains the world model, dreams train the actor and the critic. It comes back on almost every slide."
+      "notes": "DreamerV3 in one sentence: the world model learns to answer \"if I press this button now, what will I see next and how many points will I get?\", and the actor learns which buttons to press by asking it that question instead of playing the real game.\n\nThe agent plays the real game and keeps every step in memory. The world model learns from those real steps to predict what comes next.\n\nTwo more networks do the playing. The actor decides which button to press. The critic estimates how many points the agent can still expect to get from here. Neither of them learns from the real game directly. They learn from short 15-step dreams made by the world model.\n\nRemember that split: real play trains the world model, dreams train the actor and the critic. It comes back on almost every slide."
     },
     {
       "sceneId": "terms",
@@ -346,7 +346,7 @@
     },
     {
       "sceneId": "applications",
-      "notes": "Our supervisor asked if this is useful outside a toy game.\n\nThe idea, learn a simulator and practise in it, helps wherever real experience is slow, expensive or dangerous. These examples are other people's work, not ours.\n\nRobotics: DayDreamer put Dreamer on real robots. A four-legged robot learned to walk in about an hour, in the real world, no simulator.\n\nGames: DreamerV3 was the first to get diamonds in Minecraft from scratch, with no human demos. And GameNGen and Genie 3 go further and use the world model as the game itself.\n\nDriving: Wayve's GAIA-1 generates rare, dangerous road scenes to train and test cars on."
+      "notes": "Our supervisor asked if this is useful outside a toy game.\n\nThe idea, learn to predict what an action does and train on those predictions instead of real tries, helps wherever real experience is slow, expensive or dangerous. These examples are other people's work, not ours.\n\nRobotics: DayDreamer put Dreamer on real robots. A four-legged robot learned to walk in about an hour, in the real world, no simulator.\n\nGames: DreamerV3 was the first to get diamonds in Minecraft from scratch, with no human demos. And GameNGen and Genie 3 go further and use the world model as the game itself.\n\nDriving: Wayve's GAIA-1 generates rare, dangerous road scenes to train and test cars on."
     },
     {
       "sceneId": "gta",
@@ -492,11 +492,11 @@
     <div id="scene-idea" class="scene" data-composition-id="idea" data-start="24" data-duration="6" data-label="World model idea" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-idea" class="slide">
 <p class="kicker" data-at="0.3">The idea</p>
-<h2 data-at="0.5">DreamerV3 learns a simulator of the game, then trains its policy inside it</h2>
+<h2 data-at="0.5">The world model predicts what a button press does; the actor learns from those predictions</h2>
 <div class="loop" data-at="0.9">
   <div class="node real"><b>Real play</b><span>the actor plays Crafter; every step goes to the replay buffer</span></div>
   <div class="arrow">→</div>
-  <div class="node real"><b>World model</b><span>learns from replayed real frames</span></div>
+  <div class="node real"><b>World model</b><span>learns from real steps: state + button gives next state, points, game over or not</span></div>
   <div class="arrow">→</div>
   <div class="node imag"><b>Imagination</b><span>actor and critic learn from 15-step dreamed rollouts</span></div>
 </div>
@@ -1002,7 +1002,7 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <div><b>Neural game engines</b><span>GameNGen (Google, 2024) runs DOOM inside a neural network; Genie 3 (DeepMind, 2025) generates playable worlds</span></div>
   <div><b>Driving</b><span>GAIA-1 (Wayve, 2023) generates driving scenes to train and test cars on rare situations</span></div>
 </div>
-<p class="foot" data-at="1.2">Literature examples, not our results. Common idea: learn the simulator, then practise inside it.</p>
+<p class="foot" data-at="1.2">Literature examples, not our results. Common idea: learn to predict what an action does, then train on those predictions.</p>
         <footer><span>DreamerV3 × Crafter</span><span>33</span></footer>
       </section>
     </div>
