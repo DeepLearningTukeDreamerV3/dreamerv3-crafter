@@ -84,15 +84,6 @@
       .code .cm { color: var(--codecom); }
       .code.half { font-size: 32px; }
 
-      /* chronology */
-      .tl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
-      .tl { list-style: none; border-left: 5px solid var(--line); display: flex; flex-direction: column; gap: 28px; padding-left: 36px; font: 400 38px/1.25 var(--sans); }
-      .tl.hot { border-left-color: var(--grass); }
-      .tl li { position: relative; }
-      .tl li::before { content: ""; position: absolute; left: -50px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 5px solid var(--muted); }
-      .tl.hot li::before { border-color: var(--grass); }
-      .tl time { display: block; font: 700 30px var(--mono); color: var(--grass); margin-bottom: 4px; }
-
       /* idea loop, hops, stages, cards */
       /* replay buffer + update diagram */
       .buf { position: relative; height: 96px; background: #ebe8df; border-radius: 12px; overflow: hidden; }
@@ -215,14 +206,6 @@
       "notes": "The assignment had eight tasks. You can read them on the slide, so I'll just say what they add up to.\n\nGetting a good score wasn't really the point. The score only tells us training works. The point was to explain how the thing learns, and each slide after this one answers one of these tasks."
     },
     {
-      "sceneId": "chronology",
-      "notes": "A quick timeline.\n\nSetup came first: we ran a tiny test version on a laptop, set up our code repository, then got access to the cluster. A cluster is many powerful computers shared by many users.\n\n[Next] Once a short test run, what we call a smoke test, finally passed, it all went fast. First results the next day. Six runs at 500 thousand steps the day after.\n\nThen the nine runs went on to about 960 thousand steps. We tested the last saved copies of the models, called checkpoints.",
-      "fragments": [
-        13.5,
-        15.0
-      ]
-    },
-    {
       "sceneId": "crafter",
       "notes": "[Press play.] This is Crafter, a simple 2D survival game, played here by an agent pressing random buttons.\n\nAt each step the agent sees one tiny 64 by 64 picture of the world around it, and presses one of 17 buttons: move, interact, sleep, place something, or craft something.\n\nOne game, from the start until the player dies, is called an episode. Episodes can last up to 10 thousand steps, but in practice the player always dies first.\n\nThe game gives points, called rewards, to tell the agent it did well. There are 22 achievements, like collect wood or make a pickaxe. Each one gives plus one point, but only the first time it's done in an episode. The player also has health: it gets plus 0.1 when health goes up and minus 0.1 when it goes down, for example when a zombie hits it.\n\nAchievements form chains. Wood lets you build a table, the table lets you make a pickaxe, the pickaxe lets you mine stone. Miss one step and everything after it is locked.\n\nTo grade an agent, the Crafter score looks at how often it unlocks each of the 22 achievements, and averages them in a way that rewards doing many different things over doing one thing well."
     },
@@ -242,9 +225,9 @@
       "sceneId": "architecture",
       "notes": "This is one training step.\n\n[First] The real half, in blue. We take 16 short clips of 64 steps from the agent's memory. An encoder turns each picture into a list of numbers. The RSSM, the model's memory, combines it with what it saw before to get the posterior state. Four small networks, called heads, read that state: one redraws the picture, one predicts the reward, one predicts whether the game goes on or the player dies, and the critic.\n\n[Next] The dream half, in orange. Each of those 1024 states becomes a starting point. The prior guesses the next state with no picture, the actor picks an action, and that repeats 15 times. The dreamed rewards then train the actor and the critic.\n\n[Next] And this one line matters most: a stop-gradient, line 196 of agent.py. It cuts the learning signal, so nothing that happens in a dream can change the world model.",
       "fragments": [
-        43.5,
-        45.0,
-        46.0
+        37.5,
+        39.0,
+        40.0
       ]
     },
     {
@@ -267,9 +250,9 @@
       "sceneId": "update",
       "notes": "This picture shows what the train ratio of 512 really means.\n\nThe grey bar is the replay buffer: every step the agent has ever played, game after game. Each green block is one game. Every two steps the agent plays, it stops and studies. It picks 16 random clips of 64 steps from anywhere in that memory, old games and new ones. That's the orange: 1024 steps.\n\nIt's like rereading your notes. For every new line you write, you reread 512 old lines picked at random from the whole notebook.\n\n[Next] One study session is called an update, and it does three things. First, the world model rereads those 1024 real steps and checks how well it predicts them. Second, from each of them it dreams 15 steps ahead, with the actor choosing the buttons. Third, every network adjusts itself a tiny bit to make fewer mistakes.\n\n[Next] 1024 steps every 2 steps played is 512 per step. Over a run that's about 480 thousand updates. One update barely changes anything. Learning comes from repeating it.",
       "fragments": [
-        73.5,
-        75.0,
-        76.0
+        67.5,
+        69.0,
+        70.0
       ]
     },
     {
@@ -284,17 +267,17 @@
       "sceneId": "perun-container",
       "notes": "The cluster doesn't run Docker. It runs Apptainer, a similar tool made for clusters.\n\nSo we turn our Docker image into one Apptainer file, a .sif. We do that conversion inside Docker, since Apptainer isn't on our laptops. Then rsync, a copy tool, sends it over. The -P flag means the copy picks up where it left off if the VPN drops.\n\n[Next] Every job runs through apptainer exec. --nv gives it the graphics card. The two -B options plug our code and our log folder into the container. Since the code is plugged in from outside, a code change is just a git pull. No new image.",
       "fragments": [
-        91.5,
-        93.0
+        85.5,
+        87.0
       ]
     },
     {
       "sceneId": "perun-submit",
       "notes": "Starting a run.\n\nOn the login node: git pull, then sbatch with our training script. sbatch doesn't run anything itself. It puts the job in the queue and gives you a job number.\n\nEvery run gets an ID: date, short name, seed. It goes into EXPERIMENTS.md before we submit, so nothing gets lost.\n\nFor our experiment we add one option: imag_length 5 or 30. That's how many steps each dream lasts, the horizon.\n\n[Next] The top of the script asks for resources: one GPU, 8 cores, 64 gigabytes of RAM, four days max. Keep the 64 gigabytes in mind.\n\n[Next] The bottom is the real command: the official main.py, a log folder named after the run, the crafter config and the seed.",
       "fragments": [
-        97.5,
-        99.0,
-        100.0
+        91.5,
+        93.0,
+        94.0
       ]
     },
     {
@@ -419,7 +402,7 @@
     </script>
     <!-- Deck root: the runtime takes the first composition as the root, so this
          empty one spans the whole deck and the slide scenes sit inside its window. -->
-    <div id="deck" data-composition-id="deck" data-start="0" data-duration="246" data-width="1920" data-height="1080"></div>
+    <div id="deck" data-composition-id="deck" data-start="0" data-duration="240" data-width="1920" data-height="1080"></div>
 
     <!-- 1: Title -->
     <div id="scene-title" class="scene" data-composition-id="title" data-start="0" data-duration="6" data-label="Title" data-width="1920" data-height="1080" data-track-kind="graphics">
@@ -455,29 +438,8 @@
         <footer><span>DreamerV3 × Crafter</span><span>2</span></footer>
       </section>
     </div>
-    <!-- 3: Chronology -->
-    <div id="scene-chronology" class="scene" data-composition-id="chronology" data-start="12" data-duration="6" data-label="Chronology" data-width="1920" data-height="1080" data-track-kind="graphics">
-      <section id="slide-chronology" class="slide">
-<p class="kicker" data-at="0.3">Chronology</p>
-<h2 data-at="0.5">Seven weeks of setup, then four days of cluster runs</h2>
-<div class="tl2">
-  <ul class="tl" data-at="1.0">
-    <li>First CPU debug run on a laptop, in Docker</li>
-    <li>Repository: upstream <code>e3f0224</code>, git workflow</li>
-    <li>Access to the PERUN cluster</li>
-  </ul>
-  <ul class="tl hot" data-at="2.5">
-    <li>Smoke test passes; first production run starts</li>
-    <li>Evals at 213k, first open-loop test; 6 runs to 500k</li>
-    <li>500k results; 9 runs launched towards 1M</li>
-    <li>9 runs reach ~960k; final evals</li>
-  </ul>
-</div>
-        <footer><span>DreamerV3 × Crafter</span><span>3</span></footer>
-      </section>
-    </div>
-    <!-- 4: Crafter -->
-    <div id="scene-crafter" class="scene" data-composition-id="crafter" data-start="18" data-duration="6" data-label="Crafter" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 3: Crafter -->
+    <div id="scene-crafter" class="scene" data-composition-id="crafter" data-start="12" data-duration="6" data-label="Crafter" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-crafter" class="slide">
 <p class="kicker" data-at="0.3">The environment</p>
 <h2 data-at="0.5">Crafter is a 2D survival game with 22 achievements to unlock</h2>
@@ -492,11 +454,11 @@
     <li>Score: success across all 22 achievements</li>
   </ul>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>4</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>3</span></footer>
       </section>
     </div>
-    <!-- 5: Achievement chain -->
-    <div id="scene-chain" class="scene" data-composition-id="chain" data-start="24" data-duration="6" data-label="Achievement chain" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 4: Achievement chain -->
+    <div id="scene-chain" class="scene" data-composition-id="chain" data-start="18" data-duration="6" data-label="Achievement chain" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-chain" class="slide">
 <p class="kicker" data-at="0.3">The environment</p>
 <h2 data-at="0.5">Achievements form a chain: miss one step and everything after it stays locked</h2>
@@ -523,11 +485,11 @@
   <text x="0" y="520" class="s">Each first unlock in a game gives +1. The iron pickaxe also needs coal and a furnace.</text>
 </svg>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>5</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>4</span></footer>
       </section>
     </div>
-    <!-- 6: World model idea -->
-    <div id="scene-idea" class="scene" data-composition-id="idea" data-start="30" data-duration="6" data-label="World model idea" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 5: World model idea -->
+    <div id="scene-idea" class="scene" data-composition-id="idea" data-start="24" data-duration="6" data-label="World model idea" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-idea" class="slide">
 <p class="kicker" data-at="0.3">The idea</p>
 <h2 data-at="0.5">DreamerV3 learns a simulator of the game, then trains its policy inside it</h2>
@@ -539,11 +501,11 @@
   <div class="node imag"><b>Imagination</b><span>actor and critic learn from 15-step dreamed rollouts</span></div>
 </div>
 <p class="lead" data-at="1.2">Three networks learn together: the <b class="c-real">world model</b>, the <b class="c-imag">actor</b> (policy) and the <b class="c-imag">critic</b> (value).</p>
-        <footer><span>DreamerV3 × Crafter</span><span>6</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>5</span></footer>
       </section>
     </div>
-    <!-- 7: Six terms -->
-    <div id="scene-terms" class="scene" data-composition-id="terms" data-start="36" data-duration="6" data-label="Six terms" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 6: Six terms -->
+    <div id="scene-terms" class="scene" data-composition-id="terms" data-start="30" data-duration="6" data-label="Six terms" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-terms" class="slide">
 <p class="kicker" data-at="0.3">Vocabulary</p>
 <h2 data-at="0.5">Six things to keep apart</h2>
@@ -577,11 +539,11 @@
   <text x="1095" y="610" class="s" text-anchor="middle">the action is one of the 17 buttons, chosen by the actor at each step</text>
 </svg>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>7</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>6</span></footer>
       </section>
     </div>
-    <!-- 8: Architecture -->
-    <div id="scene-architecture" class="scene" data-composition-id="architecture" data-start="42" data-duration="6" data-label="Architecture" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 7: Architecture -->
+    <div id="scene-architecture" class="scene" data-composition-id="architecture" data-start="36" data-duration="6" data-label="Architecture" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-architecture" class="slide">
 <p class="kicker" data-at="0.3">Task 2 · data flow</p>
 <h2 data-at="0.5">One training step has a real half and an imagined half</h2>
@@ -617,20 +579,20 @@
     <text x="1441" y="390" class="sg-t">sg: real data stops here</text>
   </g>
 </svg>
-        <footer><span>DreamerV3 × Crafter</span><span>8</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>7</span></footer>
       </section>
     </div>
-    <!-- 9: Losses -->
-    <div id="scene-losses" class="scene" data-composition-id="losses" data-start="48" data-duration="6" data-label="Losses" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 8: Losses -->
+    <div id="scene-losses" class="scene" data-composition-id="losses" data-start="42" data-duration="6" data-label="Losses" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-losses" class="slide">
 <p class="kicker" data-at="0.3">Task 3 · losses</p>
 <h2 data-at="0.5">Six losses train the model on real data; two train actor and critic in imagination</h2>
 <div data-at="0.9"><table class="t-loss"><thead><tr><th>Loss</th><th>Side</th><th>Trains</th></tr></thead><tbody><tr><td><code>image</code></td><td><span class="c-real">real</span></td><td>encoder, RSSM, decoder: rebuild the frame</td></tr><tr><td><code>rew</code> · <code>con</code></td><td><span class="c-real">real</span></td><td>reward and continue heads</td></tr><tr><td><code>dyn</code></td><td><span class="c-real">real</span></td><td>prior: predict the next state without the frame</td></tr><tr><td><code>rep</code></td><td><span class="c-real">real</span></td><td>posterior: stay predictable (scale 0.1)</td></tr><tr><td><code>repval</code></td><td><span class="c-real">real</span></td><td>critic on real replayed states</td></tr><tr><td><code>policy</code></td><td><span class="c-imag">imagined</span></td><td>actor only</td></tr><tr><td><code>value</code></td><td><span class="c-imag">imagined</span></td><td>critic only, against the λ-return</td></tr></tbody></table></div>
-        <footer><span>DreamerV3 × Crafter</span><span>9</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>8</span></footer>
       </section>
     </div>
-    <!-- 10: How a dream teaches -->
-    <div id="scene-dream-score" class="scene" data-composition-id="dream-score" data-start="54" data-duration="6" data-label="How a dream teaches" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 9: How a dream teaches -->
+    <div id="scene-dream-score" class="scene" data-composition-id="dream-score" data-start="48" data-duration="6" data-label="How a dream teaches" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-dream-score" class="slide">
 <p class="kicker" data-at="0.3">Task 5 · imagination</p>
 <h2 data-at="0.5">A dream is scored by its predicted rewards plus the critic's estimate of what comes after</h2>
@@ -655,11 +617,11 @@
   <text x="0" y="520" class="s" fill="#a8231b">A wrong reward guess, or a wrong critic, teaches the actor the wrong thing.</text>
 </svg>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>10</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>9</span></footer>
       </section>
     </div>
-    <!-- 11: Real vs imagined -->
-    <div id="scene-real-vs-imag" class="scene" data-composition-id="real-vs-imag" data-start="60" data-duration="6" data-label="Real vs imagined" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 10: Real vs imagined -->
+    <div id="scene-real-vs-imag" class="scene" data-composition-id="real-vs-imag" data-start="54" data-duration="6" data-label="Real vs imagined" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-real-vs-imag" class="slide">
 <p class="kicker" data-at="0.3">Task 5 · imagination</p>
 <h2 data-at="0.5">The actor never sees a real reward; it learns only from imagined ones</h2>
@@ -671,20 +633,20 @@
     <li>Bad imagination cannot damage the world model</li>
   </ul>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>11</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>10</span></footer>
       </section>
     </div>
-    <!-- 12: Setup -->
-    <div id="scene-setup" class="scene" data-composition-id="setup" data-start="66" data-duration="6" data-label="Setup" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 11: Setup -->
+    <div id="scene-setup" class="scene" data-composition-id="setup" data-start="60" data-duration="6" data-label="Setup" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-setup" class="slide">
 <p class="kicker" data-at="0.3">Task 1 · setup</p>
 <h2 data-at="0.5">We ran upstream DreamerV3 unchanged, with the official Crafter config</h2>
 <div data-at="0.9"><table class="t-terms"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Code</td><td><code>danijar/dreamerv3</code> commit <code>e3f0224</code>, no edits</td></tr><tr><td>Config</td><td><code>--configs crafter</code>: deter 8192, stoch 32×64, batch 16×64</td></tr><tr><td>Training</td><td><code>train_ratio 512</code>, <code>imag_length 15</code>, λ 0.95, γ ≈ 0.997</td></tr><tr><td>Software</td><td>Docker: Python 3.11, <code>jax[cuda]</code> 0.5.0 → Apptainer <code>.sif</code></td></tr><tr><td>Hardware</td><td>PERUN (TUKE): one NVIDIA H200 per run, SLURM</td></tr></tbody></table></div>
-        <footer><span>DreamerV3 × Crafter</span><span>12</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>11</span></footer>
       </section>
     </div>
-    <!-- 13: One update -->
-    <div id="scene-update" class="scene" data-composition-id="update" data-start="72" data-duration="6" data-label="One update" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 12: One update -->
+    <div id="scene-update" class="scene" data-composition-id="update" data-start="66" data-duration="6" data-label="One update" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-update" class="slide">
 <p class="kicker" data-at="0.3">Train ratio 512</p>
 <h2 data-at="0.5">Every 2 real steps, one update rereads 1024 old steps from anywhere in memory</h2>
@@ -697,11 +659,11 @@
   <div><b>3. Adjust</b><span>every network shifts slightly to make its losses smaller</span></div>
 </div>
 <p class="math" data-at="3.5">1024 per update ÷ 2 real steps = <em>512 per real step</em></p>
-        <footer><span>DreamerV3 × Crafter</span><span>13</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>12</span></footer>
       </section>
     </div>
-    <!-- 14: Life of a run -->
-    <div id="scene-run-life" class="scene" data-composition-id="run-life" data-start="78" data-duration="6" data-label="Life of a run" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 13: Life of a run -->
+    <div id="scene-run-life" class="scene" data-composition-id="run-life" data-start="72" data-duration="6" data-label="Life of a run" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-run-life" class="slide">
 <p class="kicker" data-at="0.3">HPC · overview</p>
 <h2 data-at="0.5">The life of one training run on PERUN</h2>
@@ -726,11 +688,11 @@
   <text x="1240" y="470" class="xs" text-anchor="end">when the run is done</text>
 </svg>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>14</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>13</span></footer>
       </section>
     </div>
-    <!-- 15: Reaching PERUN -->
-    <div id="scene-perun-access" class="scene" data-composition-id="perun-access" data-start="84" data-duration="6" data-label="Reaching PERUN" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 14: Reaching PERUN -->
+    <div id="scene-perun-access" class="scene" data-composition-id="perun-access" data-start="78" data-duration="6" data-label="Reaching PERUN" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-perun-access" class="slide">
 <p class="kicker" data-at="0.3">HPC · access</p>
 <h2 data-at="0.5">We reach PERUN through the TUKE VPN and one SSH alias</h2>
@@ -753,11 +715,11 @@ Host perun
     <li class="warn">Never python or apptainer on the login node</li>
   </ul>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>15</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>14</span></footer>
       </section>
     </div>
-    <!-- 16: Container -->
-    <div id="scene-perun-container" class="scene" data-composition-id="perun-container" data-start="90" data-duration="6" data-label="Container" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 15: Container -->
+    <div id="scene-perun-container" class="scene" data-composition-id="perun-container" data-start="84" data-duration="6" data-label="Container" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-perun-container" class="slide">
 <p class="kicker" data-at="0.3">HPC · container</p>
 <h2 data-at="0.5">The same Docker image runs on the cluster as one Apptainer file</h2>
@@ -771,11 +733,11 @@ rsync -P dreamerv3.sif perun:~/</pre>
 apptainer exec --nv --no-home \
   -B ~/dreamerv3-crafter:/app -B $LOGROOT:/logdir \
   dreamerv3.sif sh /app/upstream/entrypoint.sh python ...</pre>
-        <footer><span>DreamerV3 × Crafter</span><span>16</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>15</span></footer>
       </section>
     </div>
-    <!-- 17: Submit a run -->
-    <div id="scene-perun-submit" class="scene" data-composition-id="perun-submit" data-start="96" data-duration="6" data-label="Submit a run" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 16: Submit a run -->
+    <div id="scene-perun-submit" class="scene" data-composition-id="perun-submit" data-start="90" data-duration="6" data-label="Submit a run" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-perun-submit" class="slide">
 <p class="kicker" data-at="0.3">HPC · launch</p>
 <h2 data-at="0.5">One sbatch command starts a training run</h2>
@@ -797,20 +759,20 @@ python upstream/dreamerv3/main.py \
   --configs crafter \
   --seed $SEED [extra flags]</pre>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>17</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>16</span></footer>
       </section>
     </div>
-    <!-- 18: Watch and resume -->
-    <div id="scene-perun-watch" class="scene" data-composition-id="perun-watch" data-start="102" data-duration="6" data-label="Watch and resume" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 17: Watch and resume -->
+    <div id="scene-perun-watch" class="scene" data-composition-id="perun-watch" data-start="96" data-duration="6" data-label="Watch and resume" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-perun-watch" class="slide">
 <p class="kicker" data-at="0.3">HPC · watch</p>
 <h2 data-at="0.5">Watching, stopping and resuming are login-node commands</h2>
 <div data-at="0.9"><table class="t-cmd"><thead><tr><th>Command (login node)</th><th>What it does</th></tr></thead><tbody><tr><td><code>squeue -u $USER</code></td><td>my jobs: PD waits for a GPU, R runs</td></tr><tr><td><code>tail -n 30 slurm-dreamer-train-&lt;job&gt;.out</code></td><td>end of the training log</td></tr><tr><td><code>sacct -j &lt;job&gt; --format=JobID,State,Elapsed</code></td><td>final state of a finished job</td></tr><tr><td><code>scancel &lt;job&gt;</code></td><td>stop a job</td></tr><tr><td>same <code>sbatch</code>, same <code>RUN_ID</code></td><td>resume from the last <code>ckpt</code></td></tr></tbody></table></div>
-        <footer><span>DreamerV3 × Crafter</span><span>18</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>17</span></footer>
       </section>
     </div>
-    <!-- 19: Collect and evaluate -->
-    <div id="scene-perun-collect" class="scene" data-composition-id="perun-collect" data-start="108" data-duration="6" data-label="Collect and evaluate" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 18: Collect and evaluate -->
+    <div id="scene-perun-collect" class="scene" data-composition-id="perun-collect" data-start="102" data-duration="6" data-label="Collect and evaluate" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-perun-collect" class="slide">
 <p class="kicker" data-at="0.3">HPC · results</p>
 <h2 data-at="0.5">Only small logs come back to the laptop; checkpoints stay on the cluster</h2>
@@ -822,11 +784,11 @@ sbatch slurm/03_eval.sbatch &lt;eval-id&gt; &lt;run-id&gt; ckpt 50 100
 sbatch slurm/04_openloop.sbatch &lt;openloop-id&gt; &lt;run-id&gt; ckpt 10
 <span class="cm"># laptop: bring back the small logs</span>
 rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/</pre>
-        <footer><span>DreamerV3 × Crafter</span><span>19</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>18</span></footer>
       </section>
     </div>
-    <!-- 20: perun.sh -->
-    <div id="scene-perun-script" class="scene" data-composition-id="perun-script" data-start="114" data-duration="6" data-label="perun.sh" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 19: perun.sh -->
+    <div id="scene-perun-script" class="scene" data-composition-id="perun-script" data-start="108" data-duration="6" data-label="perun.sh" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-perun-script" class="slide">
 <p class="kicker" data-at="0.3">HPC · our helper</p>
 <h2 data-at="0.5"><code>scripts/perun.sh</code> only wraps these commands; it adds none</h2>
@@ -838,11 +800,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
     <li>The AI assistant could reach PERUN only through this script</li>
   </ul>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>20</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>19</span></footer>
       </section>
     </div>
-    <!-- 21: Staged workflow -->
-    <div id="scene-staged" class="scene" data-composition-id="staged" data-start="120" data-duration="6" data-label="Staged workflow" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 20: Staged workflow -->
+    <div id="scene-staged" class="scene" data-composition-id="staged" data-start="114" data-duration="6" data-label="Staged workflow" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-staged" class="slide">
 <p class="kicker" data-at="0.3">HPC · workflow</p>
 <h2 data-at="0.5">Short test jobs caught both GPU-only bugs before the long runs</h2>
@@ -856,11 +818,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <li>Job 148884: upstream ignores <code>--run.duration</code>, so it hit its 30-minute limit → <code>--run.steps</code></li>
   <li>Job 172547: the JAX transfer guard crashed open loop on GPU only → explicit <code>jax.device_get</code></li>
 </ul>
-        <footer><span>DreamerV3 × Crafter</span><span>21</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>20</span></footer>
       </section>
     </div>
-    <!-- 22: GPU and memory -->
-    <div id="scene-gpu" class="scene" data-composition-id="gpu" data-start="126" data-duration="6" data-label="GPU and memory" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 21: GPU and memory -->
+    <div id="scene-gpu" class="scene" data-composition-id="gpu" data-start="120" data-duration="6" data-label="GPU and memory" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-gpu" class="slide">
 <p class="kicker" data-at="0.3">HPC · resources</p>
 <h2 data-at="0.5">The GPU set the speed; host RAM ended every run at ~960k</h2>
@@ -878,21 +840,21 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
     <p>A full 1M run needs ~70 GB: <code>--mem=96G</code> next time</p>
   </div>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>22</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>21</span></footer>
       </section>
     </div>
-    <!-- 23: Return curves -->
-    <div id="scene-return" class="scene" data-composition-id="return" data-start="132" data-duration="6" data-label="Return curves" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 22: Return curves -->
+    <div id="scene-return" class="scene" data-composition-id="return" data-start="126" data-duration="6" data-label="Return curves" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-return" class="slide">
 <p class="kicker" data-at="0.3">Task 3 · learning curves</p>
 <h2 data-at="0.5">Return climbs for all three horizons; horizon 15 ends on top</h2>
 <img class="fig wide" data-at="0.9" src="assets/horizons.svg" alt="Return, episode length, value loss and image loss, mean of 3 seeds">
 <div class="legend" data-at="1.2"><span class="dot b"></span>horizon 15 <b>11.45</b><span class="dot o"></span>horizon 5 <b>10.03</b><span class="dot g"></span>horizon 30 <b>11.09</b><em>return at 950k, 3 seeds</em></div>
-        <footer><span>DreamerV3 × Crafter</span><span>23</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>22</span></footer>
       </section>
     </div>
-    <!-- 24: Evaluation -->
-    <div id="scene-eval" class="scene" data-composition-id="eval" data-start="138" data-duration="6" data-label="Evaluation" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 23: Evaluation -->
+    <div id="scene-eval" class="scene" data-composition-id="eval" data-start="132" data-duration="6" data-label="Evaluation" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-eval" class="slide">
 <p class="kicker" data-at="0.3">Task 6 · baselines</p>
 <h2 data-at="0.5">Each training stage beats the one before: from 1.4 % to 23.0 %</h2>
@@ -904,11 +866,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <div class="bar top"><span>~960k, 3 seeds</span><i style="width:100%"></i><b>23.0 %</b><em>11.56</em></div>
 </div>
 <p class="foot" data-at="1.2">Crafter score on the same 50 worlds (seed 100), eval mode. At ~495k one seed was stuck at 5.6 %; by ~960k it caught up.</p>
-        <footer><span>DreamerV3 × Crafter</span><span>24</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>23</span></footer>
       </section>
     </div>
-    <!-- 25: Gameplay -->
-    <div id="scene-gameplay" class="scene" data-composition-id="gameplay" data-start="144" data-duration="6" data-label="Gameplay" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 24: Gameplay -->
+    <div id="scene-gameplay" class="scene" data-composition-id="gameplay" data-start="138" data-duration="6" data-label="Gameplay" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-gameplay" class="slide">
 <p class="kicker" data-at="0.3">Task 6 · behaviour</p>
 <h2 data-at="0.5">Same world, four stages: the trained agent builds, mines and fights</h2>
@@ -918,11 +880,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <figure><video id="v-500" class="clip" data-start="0" data-duration="6" data-track-index="4" muted controls playsinline preload="auto" src="assets/play-500k.mp4"></video><figcaption>~495k</figcaption></figure>
   <figure><video id="v-960" class="clip" data-start="0" data-duration="6" data-track-index="5" muted controls playsinline preload="auto" src="assets/play-960k.mp4"></video><figcaption>~960k</figcaption></figure>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>25</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>24</span></footer>
       </section>
     </div>
-    <!-- 26: Open-loop test -->
-    <div id="scene-openloop-how" class="scene" data-composition-id="openloop-how" data-start="150" data-duration="6" data-label="Open-loop test" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 25: Open-loop test -->
+    <div id="scene-openloop-how" class="scene" data-composition-id="openloop-how" data-start="144" data-duration="6" data-label="Open-loop test" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-openloop-how" class="slide">
 <p class="kicker" data-at="0.3">Task 4 · prediction</p>
 <h2 data-at="0.5">The open-loop test: watch 32 real frames, then predict 32 from the buttons alone</h2>
@@ -942,11 +904,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <text x="0" y="540" class="s">At each step ahead, both are compared with the hidden real frame (pixel error).</text><text x="0" y="580" class="s">The model is useful where it beats the lazy baseline.</text>
 </svg>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>26</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>25</span></footer>
       </section>
     </div>
-    <!-- 27: Open loop -->
-    <div id="scene-openloop" class="scene" data-composition-id="openloop" data-start="156" data-duration="6" data-label="Open loop" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 26: Open loop -->
+    <div id="scene-openloop" class="scene" data-composition-id="openloop" data-start="150" data-duration="6" data-label="Open loop" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-openloop" class="slide">
 <p class="kicker" data-at="0.3">Task 4 · prediction</p>
 <h2 data-at="0.5">The model beats “copy the last frame” only from step 7 to 12, then drifts</h2>
@@ -954,11 +916,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <figure class="gif" data-at="0.9"><img src="assets/openloop-960k.gif" alt="Open-loop prediction at ~960k"><figcaption>Rows: real · predicted · error. Green border: the model sees the frame; red: open loop</figcaption></figure>
   <div data-at="1.2"><table class="t-num"><thead><tr><th>Steps ahead</th><th>1</th><th>8</th><th>16</th><th>32</th></tr></thead><tbody><tr><td>World model</td><td>0.018</td><td>0.027</td><td>0.034</td><td>0.042</td></tr><tr><td>Copy last frame</td><td>0.007</td><td>0.028</td><td>0.032</td><td>0.038</td></tr></tbody></table><p class="foot">Pixel error (MSE) at ~960k. 32 real frames, then 32 predicted from the actions alone.</p></div>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>27</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>26</span></footer>
       </section>
     </div>
-    <!-- 28: Reward prediction -->
-    <div id="scene-reward" class="scene" data-composition-id="reward" data-start="162" data-duration="6" data-label="Reward prediction" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 27: Reward prediction -->
+    <div id="scene-reward" class="scene" data-composition-id="reward" data-start="156" data-duration="6" data-label="Reward prediction" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-reward" class="slide">
 <p class="kicker" data-at="0.3">Task 4–5 · rewards</p>
 <h2 data-at="0.5">Reward prediction improved most, and the return followed</h2>
@@ -970,11 +932,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
     <li>A correlation over one seed, not a controlled test</li>
   </ul>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>28</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>27</span></footer>
       </section>
     </div>
-    <!-- 29: Dream length -->
-    <div id="scene-dream-length" class="scene" data-composition-id="dream-length" data-start="168" data-duration="6" data-label="Dream length" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 28: Dream length -->
+    <div id="scene-dream-length" class="scene" data-composition-id="dream-length" data-start="162" data-duration="6" data-label="Dream length" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-dream-length" class="slide">
 <p class="kicker" data-at="0.3">Task 7 · what we changed</p>
 <h2 data-at="0.5">The horizon is how many steps each dream lasts</h2>
@@ -984,30 +946,30 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
 <div class="dream"><b>Horizon 30</b><div class="cells"><s class="r0"></s><s class="im" style="opacity:0.98"></s><s class="im" style="opacity:0.96"></s><s class="im" style="opacity:0.93"></s><s class="im" style="opacity:0.91"></s><s class="im" style="opacity:0.89"></s><s class="im" style="opacity:0.87"></s><s class="im" style="opacity:0.85"></s><s class="im" style="opacity:0.82"></s><s class="im" style="opacity:0.80"></s><s class="im" style="opacity:0.78"></s><s class="im" style="opacity:0.76"></s><s class="im st" style="opacity:0.74"></s><s class="im" style="opacity:0.71"></s><s class="im" style="opacity:0.69"></s><s class="im" style="opacity:0.67"></s><s class="im" style="opacity:0.65"></s><s class="im" style="opacity:0.63"></s><s class="im" style="opacity:0.60"></s><s class="im" style="opacity:0.58"></s><s class="im" style="opacity:0.56"></s><s class="im" style="opacity:0.54"></s><s class="im" style="opacity:0.52"></s><s class="im" style="opacity:0.49"></s><s class="im" style="opacity:0.47"></s><s class="im" style="opacity:0.45"></s><s class="im" style="opacity:0.43"></s><s class="im" style="opacity:0.41"></s><s class="im" style="opacity:0.38"></s><s class="im" style="opacity:0.36"></s><s class="im" style="opacity:0.34"></s></div><span>reaches the ★, then keeps going as errors pile up</span></div>
 </div>
 <p class="foot" data-at="1.2"><b class="c-real">Blue</b>: a real remembered step. <b class="c-imag">Orange</b>: imagined steps, fading as prediction errors add up. ★: a reward 12 steps away. The train ratio stays 512 in every run.</p>
-        <footer><span>DreamerV3 × Crafter</span><span>29</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>28</span></footer>
       </section>
     </div>
-    <!-- 30: Horizon sensitivity -->
-    <div id="scene-horizon" class="scene" data-composition-id="horizon" data-start="174" data-duration="6" data-label="Horizon sensitivity" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 29: Horizon sensitivity -->
+    <div id="scene-horizon" class="scene" data-composition-id="horizon" data-start="168" data-duration="6" data-label="Horizon sensitivity" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-horizon" class="slide">
 <p class="kicker" data-at="0.3">Task 7 · sensitivity</p>
 <h2 data-at="0.5">Horizon 15 ends best; 30 learns fastest early; 5 falls behind on long chains</h2>
 <div data-at="0.9"><table class="t-num"><thead><tr><th>Eval at ~960k</th><th>Horizon 15</th><th>Horizon 5</th><th>Horizon 30</th></tr></thead><tbody><tr><td>Return</td><td><b>11.56 ± 0.11</b></td><td>10.03 ± 0.76</td><td>10.84 ± 0.42</td></tr><tr><td>Crafter score</td><td><b>23.0 %</b></td><td>18.2 %</td><td>20.1 %</td></tr><tr><td>Place furnace</td><td>70 %</td><td>43 %</td><td>74 %</td></tr><tr><td>Stone pickaxe</td><td>51 %</td><td>20 %</td><td>37 %</td></tr></tbody></table></div>
 <p class="foot" data-at="1.2">One flag changed: <code>--agent.imag_length 5</code> or <code>30</code>. Same seeds, budget and evaluation worlds.</p>
-        <footer><span>DreamerV3 × Crafter</span><span>30</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>29</span></footer>
       </section>
     </div>
-    <!-- 31: Paper comparison -->
-    <div id="scene-paper" class="scene" data-composition-id="paper" data-start="180" data-duration="6" data-label="Paper comparison" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 30: Paper comparison -->
+    <div id="scene-paper" class="scene" data-composition-id="paper" data-start="174" data-duration="6" data-label="Paper comparison" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-paper" class="slide">
 <p class="kicker" data-at="0.3">Comparison</p>
 <h2 data-at="0.5">Our return matches the DreamerV3 paper; our score is higher because we score only the final agent</h2>
 <div data-at="0.9"><table class="t-num"><thead><tr><th></th><th>Steps</th><th>Seeds</th><th>Score</th><th>Return</th></tr></thead><tbody><tr><td>Paper, DreamerV3</td><td>1M</td><td>10</td><td>14.5 %</td><td>11.7 ± 1.9</td></tr><tr><td><b>Ours</b></td><td>~960k</td><td>3</td><td><b>23.0 %</b></td><td><b>11.56 ± 0.11</b></td></tr><tr><td>Paper, random</td><td>–</td><td>10</td><td>1.6 %</td><td>2.1</td></tr><tr><td>Ours, random</td><td>–</td><td>50 ep.</td><td>1.4 %</td><td>1.52</td></tr></tbody></table></div>
-        <footer><span>DreamerV3 × Crafter</span><span>31</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>30</span></footer>
       </section>
     </div>
-    <!-- 32: Errors and limits -->
-    <div id="scene-errors" class="scene" data-composition-id="errors" data-start="186" data-duration="6" data-label="Errors and limits" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 31: Errors and limits -->
+    <div id="scene-errors" class="scene" data-composition-id="errors" data-start="180" data-duration="6" data-label="Errors and limits" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-errors" class="slide">
 <p class="kicker" data-at="0.3">Task 8 · errors</p>
 <h2 data-at="0.5">No world model can predict what is off-screen or what is random</h2>
@@ -1017,20 +979,20 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <div><b>Untested</b><span>no death inside an open-loop window, so the continue head was never tested</span></div>
   <div><b>Not measured</b><span>distance between prior and posterior; open loop on one seed only</span></div>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>32</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>31</span></footer>
       </section>
     </div>
-    <!-- 33: What we would change -->
-    <div id="scene-next-time" class="scene" data-composition-id="next-time" data-start="192" data-duration="6" data-label="What we would change" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 32: What we would change -->
+    <div id="scene-next-time" class="scene" data-composition-id="next-time" data-start="186" data-duration="6" data-label="What we would change" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-next-time" class="slide">
 <p class="kicker" data-at="0.3">Lessons</p>
 <h2 data-at="0.5">What we would change if we trained again</h2>
 <div data-at="0.9"><table class="t-terms"><thead><tr><th>Change</th><th>Effect</th></tr></thead><tbody><tr><td><code>--mem=96G</code></td><td>full 1M steps instead of the kill at ~960k</td></tr><tr><td>log achievements during training</td><td>the paper's exact score protocol</td></tr><tr><td>checkpoints at fixed steps</td><td>no missing horizon 30 checkpoint at 500k</td></tr><tr><td>same episodes in every open-loop test</td><td>a fair 213k / 495k / 960k comparison</td></tr><tr><td>windows that include deaths</td><td>a real test of the continue head</td></tr><tr><td>more seeds (paper: 10)</td><td>tighter error bars, above all for horizon 5</td></tr></tbody></table></div>
-        <footer><span>DreamerV3 × Crafter</span><span>33</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>32</span></footer>
       </section>
     </div>
-    <!-- 34: Real-world use -->
-    <div id="scene-applications" class="scene" data-composition-id="applications" data-start="198" data-duration="6" data-label="Real-world use" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 33: Real-world use -->
+    <div id="scene-applications" class="scene" data-composition-id="applications" data-start="192" data-duration="6" data-label="Real-world use" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-applications" class="slide">
 <p class="kicker" data-at="0.3">Applications</p>
 <h2 data-at="0.5">World models pay off where real experience is slow, expensive or dangerous</h2>
@@ -1041,21 +1003,21 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <div><b>Driving</b><span>GAIA-1 (Wayve, 2023) generates driving scenes to train and test cars on rare situations</span></div>
 </div>
 <p class="foot" data-at="1.2">Literature examples, not our results. Common idea: learn the simulator, then practise inside it.</p>
-        <footer><span>DreamerV3 × Crafter</span><span>34</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>33</span></footer>
       </section>
     </div>
-    <!-- 35: Could it play GTA 6? -->
-    <div id="scene-gta" class="scene" data-composition-id="gta" data-start="204" data-duration="6" data-label="Could it play GTA 6?" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 34: Could it play GTA 6? -->
+    <div id="scene-gta" class="scene" data-composition-id="gta" data-start="198" data-duration="6" data-label="Could it play GTA 6?" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-gta" class="slide">
 <p class="kicker" data-at="0.3">Applications · games</p>
 <h2 data-at="0.5">Could DreamerV3 play GTA 6? Not on our setup; the gap is in scale</h2>
 <div data-at="0.9"><table class="t-terms"><thead><tr><th></th><th>Crafter (ours)</th><th>A GTA-like game</th></tr></thead><tbody><tr><td>Observation</td><td>64×64 pixels, 2D, top-down</td><td>high-resolution 3D, moving camera</td></tr><tr><td>Actions</td><td>17 discrete</td><td>continuous steering, camera, many buttons</td></tr><tr><td>World</td><td>small map, few objects</td><td>a city, crowds, traffic, physics</td></tr><tr><td>Reward</td><td>built in: 22 achievements</td><td>none: someone must design it</td></tr></tbody></table></div>
 <p class="foot" data-at="1.2">As a player: possible in principle, with far more model, data and compute. As the game engine: no; our model drifts after ~10 predicted steps.</p>
-        <footer><span>DreamerV3 × Crafter</span><span>35</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>34</span></footer>
       </section>
     </div>
-    <!-- 36: Robotics and limits -->
-    <div id="scene-limits" class="scene" data-composition-id="limits" data-start="210" data-duration="6" data-label="Robotics and limits" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 35: Robotics and limits -->
+    <div id="scene-limits" class="scene" data-composition-id="limits" data-start="204" data-duration="6" data-label="Robotics and limits" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-limits" class="slide">
 <p class="kicker" data-at="0.3">Applications · limits</p>
 <h2 data-at="0.5">For robots, the same weaknesses we measured become safety problems</h2>
@@ -1071,11 +1033,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
     <li><b>Cost:</b> ~150 GPU-hours for our 9 small runs; a robot also needs fast inference</li>
   </ul>
 </div>
-        <footer><span>DreamerV3 × Crafter</span><span>36</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>35</span></footer>
       </section>
     </div>
-    <!-- 37: Conclusions -->
-    <div id="scene-conclusion" class="scene" data-composition-id="conclusion" data-start="216" data-duration="6" data-label="Conclusions" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <!-- 36: Conclusions -->
+    <div id="scene-conclusion" class="scene" data-composition-id="conclusion" data-start="210" data-duration="6" data-label="Conclusions" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-conclusion" class="slide">
 <p class="kicker" data-at="0.3">Conclusions</p>
 <h2 data-at="0.5">DreamerV3 learned Crafter on our setup, and we can show how</h2>
@@ -1085,11 +1047,11 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
   <li>Good for a few steps; reward over long windows is the weak point</li>
   <li>The default horizon 15 beat 5 and 30</li>
 </ul>
-        <footer><span>DreamerV3 × Crafter</span><span>37</span></footer>
+        <footer><span>DreamerV3 × Crafter</span><span>36</span></footer>
       </section>
     </div>
     <!-- Q: Q: prior vs posterior -->
-    <div id="scene-q-prior" class="scene" data-composition-id="q-prior" data-start="222" data-duration="6" data-label="Q: prior vs posterior" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <div id="scene-q-prior" class="scene" data-composition-id="q-prior" data-start="216" data-duration="6" data-label="Q: prior vs posterior" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-q-prior" class="slide">
 <p class="kicker">Backup</p>
 <h2>The posterior sees the frame; the prior has to guess it</h2>
@@ -1102,7 +1064,7 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
       </section>
     </div>
     <!-- Q: Q: 495k open-loop error -->
-    <div id="scene-q-495k" class="scene" data-composition-id="q-495k" data-start="228" data-duration="6" data-label="Q: 495k open-loop error" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <div id="scene-q-495k" class="scene" data-composition-id="q-495k" data-start="222" data-duration="6" data-label="Q: 495k open-loop error" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-q-495k" class="slide">
 <p class="kicker">Backup</p>
 <h2>The 495k open-loop error is higher because its agent reaches night and caves</h2>
@@ -1116,7 +1078,7 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
       </section>
     </div>
     <!-- Q: Q: train_ratio -->
-    <div id="scene-q-train-ratio" class="scene" data-composition-id="q-train-ratio" data-start="234" data-duration="6" data-label="Q: train_ratio" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <div id="scene-q-train-ratio" class="scene" data-composition-id="q-train-ratio" data-start="228" data-duration="6" data-label="Q: train_ratio" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-q-train-ratio" class="slide">
 <p class="kicker">Backup</p>
 <h2><code>train_ratio 512</code>: each real step is replayed about 512 times</h2>
@@ -1129,7 +1091,7 @@ rsync -av perun:$L/{metrics.jsonl,scores.jsonl,config.yaml} runs/&lt;run-id&gt;/
       </section>
     </div>
     <!-- Q: Q: why ~960k -->
-    <div id="scene-q-960k" class="scene" data-composition-id="q-960k" data-start="240" data-duration="6" data-label="Q: why ~960k" data-width="1920" data-height="1080" data-track-kind="graphics">
+    <div id="scene-q-960k" class="scene" data-composition-id="q-960k" data-start="234" data-duration="6" data-label="Q: why ~960k" data-width="1920" data-height="1080" data-track-kind="graphics">
       <section id="slide-q-960k" class="slide">
 <p class="kicker">Backup</p>
 <h2>All runs stopped at ~960k because a checkpoint save went over 64 GB of RAM</h2>

@@ -84,15 +84,6 @@
       .code .cm { color: var(--codecom); }
       .code.half { font-size: 32px; }
 
-      /* chronology */
-      .tl2 { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
-      .tl { list-style: none; border-left: 5px solid var(--line); display: flex; flex-direction: column; gap: 28px; padding-left: 36px; font: 400 38px/1.25 var(--sans); }
-      .tl.hot { border-left-color: var(--grass); }
-      .tl li { position: relative; }
-      .tl li::before { content: ""; position: absolute; left: -50px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 5px solid var(--muted); }
-      .tl.hot li::before { border-color: var(--grass); }
-      .tl time { display: block; font: 700 30px var(--mono); color: var(--grass); margin-bottom: 4px; }
-
       /* idea loop, hops, stages, cards */
       /* replay buffer + update diagram */
       .buf { position: relative; height: 96px; background: #ebe8df; border-radius: 12px; overflow: hidden; }
